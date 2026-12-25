@@ -1,20 +1,17 @@
 import { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { getAppData } from "../utils/storage";
-import logo from "../assets/financeflow-logo.png";
-
-const API_BASE = "http://localhost:3000/api";
+import { apiFetch } from "../utils/api";
+import { formatMoney } from "../utils/format";
+import AppSidebar from "../components/AppSidebar";
 
 export default function Cards() {
   const navigate = useNavigate();
 
-  const [sidebarUserName, setSidebarUserName] = useState("User");
-  const [sidebarAvatar, setSidebarAvatar] = useState("U");
 
   const [cards, setCards] = useState([]);
-  const [cashDisplayText, setCashDisplayText] = useState(
-    "No cash amount saved yet."
-  );
+  const [cashBalance, setCashBalance] = useState(0);
+  const [pageError, setPageError] = useState("");
 
   const [cardType, setCardType] = useState("");
   const [cardNumber, setCardNumber] = useState("");
@@ -27,11 +24,6 @@ export default function Cards() {
   const [cardBalanceError, setCardBalanceError] = useState("");
   const [cashError, setCashError] = useState("");
 
-  const getUserId = () => {
-    const data = getAppData() || {};
-    return data.user?.id || data.user?._id;
-  };
-
   useEffect(() => {
     const appData = getAppData() || {};
 
@@ -40,76 +32,27 @@ export default function Cards() {
       return;
     }
 
-    const fullName = appData.user?.fullname || "User";
-    const initials = fullName
-      .split(" ")
-      .map((part) => part[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase();
-
-    setSidebarUserName(fullName);
-    setSidebarAvatar(initials || "U");
 
     loadCards();
     loadCash();
   }, [navigate]);
 
   const loadCards = async () => {
-    const userId = getUserId();
-    if (!userId) return;
-
     try {
-      const response = await fetch(`${API_BASE}/cards?userId=${userId}`);
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to load cards");
-      }
-
-      setCards(data);
+      setCards(await apiFetch("/api/cards"));
+      setPageError("");
     } catch (error) {
-      alert(error.message);
+      setPageError(`Could not load your cards. ${error.message}`);
     }
   };
 
   const loadCash = async () => {
-    const userId = getUserId();
-    if (!userId) return;
-
     try {
-      const response = await fetch(`${API_BASE}/cash?userId=${userId}`);
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to load cash");
-      }
-
-      if (!data.balance) {
-        setCashDisplayText("No cash amount saved yet.");
-      } else {
-        setCashDisplayText(`Saved Cash Amount: ${formatMoney(data.balance)}`);
-      }
+      const data = await apiFetch("/api/cash");
+      setCashBalance(data.balance);
     } catch (error) {
-      alert(error.message);
+      setPageError(`Could not load your cash. ${error.message}`);
     }
-  };
-
-  const handleLogout = () => {
-    const shouldLogout = window.confirm("Are you sure you want to log out?");
-
-    if (shouldLogout) {
-      localStorage.removeItem("financeFlowData");
-      navigate("/signup");
-    }
-  };
-
-  const formatCardNumber = (number) => {
-    return `•••• •••• •••• ${String(number).slice(-4)}`;
-  };
-
-  const formatMoney = (amount) => {
-    return `$${Number(amount || 0).toLocaleString()}`;
   };
 
   const clearCardErrors = () => {
@@ -123,7 +66,7 @@ export default function Cards() {
     clearCardErrors();
 
     let isValid = true;
-    const cleanNumber = cardNumber.replace(/\s/g, "");
+    const cleanNumber = cardNumber.trim();
 
     if (cardType === "") {
       setCardTypeError("Please select a card type.");
@@ -131,10 +74,10 @@ export default function Cards() {
     }
 
     if (cardNumber.trim() === "") {
-      setCardNumberError("Card number is required.");
+      setCardNumberError("Enter the last 4 digits.");
       isValid = false;
-    } else if (!/^\d{16}$/.test(cleanNumber)) {
-      setCardNumberError("Card number must be exactly 16 digits.");
+    } else if (!/^\d{4}$/.test(cleanNumber)) {
+      setCardNumberError("Enter exactly 4 digits.");
       isValid = false;
     }
 
@@ -148,28 +91,16 @@ export default function Cards() {
 
     if (!isValid) return;
 
-    const userId = getUserId();
-
     try {
-      const response = await fetch(`${API_BASE}/cards`, {
+      await apiFetch("/api/cards", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
         body: JSON.stringify({
-          userId,
           cardNumber: cleanNumber,
           cardName: cardType,
           balance: Number(cardBalance),
           primary: primaryCard,
         }),
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to save card");
-      }
 
       setCardType("");
       setCardNumber("");
@@ -178,7 +109,7 @@ export default function Cards() {
 
       loadCards();
     } catch (error) {
-      alert(error.message);
+      setPageError(error.message);
     }
   };
 
@@ -196,101 +127,40 @@ export default function Cards() {
       return;
     }
 
-    const userId = getUserId();
-
     try {
-      const response = await fetch(`${API_BASE}/cash`, {
+      const data = await apiFetch("/api/cash", {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          userId,
-          balance: Number(cashAmount),
-        }),
+        body: JSON.stringify({ balance: Number(cashAmount) }),
       });
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to save cash");
-      }
-
       setCashAmount("");
-      setCashDisplayText(`Saved Cash Amount: ${formatMoney(data.balance)}`);
+      setCashBalance(data.balance);
     } catch (error) {
-      alert(error.message);
+      setPageError(error.message);
     }
   };
 
   return (
     <div className="appPageBody">
       <div className="appLayout">
-        <aside className="sidebar">
-          <div className="sidebarBrand">
-            <Link to="/dashboard" className="sidebarLogo">
-              <img src={logo} alt="FinanceFlow" className="sidebarLogoImg" />
-              <span>FinanceFlow</span>
-            </Link>
-          </div>
-
-          <nav className="sidebarNav">
-            <Link to="/dashboard" className="navItem">
-              Dashboard
-            </Link>
-            <Link to="/transactions" className="navItem">
-              Transactions
-            </Link>
-            <Link to="/budget" className="navItem">
-              Budget
-            </Link>
-            <Link to="/analytics" className="navItem">
-              Analytics
-            </Link>
-            <Link to="/cards" className="navItem active">
-              Cards
-            </Link>
-            <Link to="/notifications" className="navItem">
-              Notifications
-            </Link>
-            <Link to="/plans" className="navItem">
-              Plans
-            </Link>
-            <Link to="/profile-view" className="navItem">
-              Account Settings
-            </Link>
-          </nav>
-
-          <div className="sidebarUser">
-            <div className="sidebarAvatar">{sidebarAvatar}</div>
-            <div className="sidebarUserText">
-              <p className="sidebarUserName">{sidebarUserName}</p>
-              <button
-                className="sidebarLogoutBtn"
-                type="button"
-                onClick={handleLogout}
-              >
-                Logout
-              </button>
-            </div>
-          </div>
-        </aside>
+        <AppSidebar />
 
         <main className="mainContent">
           <header className="topBar">
             <div>
               <h1 className="pageHeading">Cards & Cash</h1>
               <p className="pageSubheading">
-                Add your card number and current balance so FinanceFlow can
-                update your balance after imported transactions.
+                We only keep the last 4 digits, never the full card number.
               </p>
             </div>
           </header>
 
+          {pageError && <p className="pageAlert" role="alert">{pageError}</p>}
+
           <section className="transactionsTopGrid">
             <article className="dashboardPanel">
               <div className="panelHeader">
-                <h2>Add Card Balance Source</h2>
+                <h2>Add a card</h2>
               </div>
 
               <form onSubmit={handleCardSubmit} className="settingsForm">
@@ -315,11 +185,13 @@ export default function Cards() {
                   </div>
 
                   <div className="inputGroup">
-                    <label htmlFor="card-number">Card Number</label>
+                    <label htmlFor="card-number">Last 4 digits</label>
                     <input
                       type="text"
                       id="card-number"
-                      placeholder="Enter 16-digit card number"
+                      inputMode="numeric"
+                      maxLength={4}
+                      placeholder="1234"
                       value={cardNumber}
                       onChange={(e) => {
                         setCardNumber(e.target.value);
@@ -397,7 +269,8 @@ export default function Cards() {
                 </div>
               </form>
 
-              <div className="cashDisplay">{cashDisplayText}</div>
+              <div className="cashDisplay"><span>Cash on hand</span>
+                <strong>{formatMoney(cashBalance)}</strong></div>
             </article>
           </section>
 
@@ -430,22 +303,12 @@ export default function Cards() {
                     </div>
 
                     <div className="savedCardNumber">
-                      {formatCardNumber(card.cardNumber)}
+                      •••• {card.cardNumber}
                     </div>
 
                     <div className="savedCardBottom">
-                      <div>
-                        <div className="savedCardName">
-                          Card ending in {String(card.cardNumber).slice(-4)}
-                        </div>
-                        <div className="savedCardExpiry">
-                          Used for transaction matching
-                        </div>
-                      </div>
-
-                      <div className="savedCardExpiry">
-                        Balance: {formatMoney(card.balance || 0)}
-                      </div>
+                      <span>{card.primary ? "Primary card" : "Balance"}</span>
+                      <strong>{formatMoney(card.balance)}</strong>
                     </div>
                   </div>
                 ))

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getAppData } from "../utils/storage";
-import logo from "../assets/financeflow-logo.png";
+import logo from "../assets/financeflow-mark.png";
 
 export default function Onboarding() {
   const navigate = useNavigate();
@@ -26,7 +26,7 @@ export default function Onboarding() {
 
           <img
             src={logo}
-            alt="FinanceFlow Logo"
+            alt=""
             className="onboardingLogo"
           />
 
@@ -40,7 +40,6 @@ export default function Onboarding() {
           </p>
 
           <div className="welcomeActions">
-            {/* ✅ FIXED HERE */}
             <button
               className="primaryBtn fullBtn"
               onClick={() => navigate("/questionnaire")}

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getAppData, saveAppData } from "../utils/storage";
-import logo from "../assets/financeflow-logo.png";
+import { apiFetch } from "../utils/api";
+import AuthLayout from "../components/AuthLayout";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -17,21 +18,10 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const res = await fetch(
-        "https://finance-flow-7fk1.onrender.com/api/auth/login",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password }),
-        }
-      );
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        setError(data.message || "Incorrect email or password.");
-        return;
-      }
+      const data = await apiFetch("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+      });
 
       const appData = getAppData();
 
@@ -45,97 +35,54 @@ export default function Login() {
 
       navigate("/dashboard");
     } catch (err) {
-      setError("Something went wrong. Please try again.");
+      setError(
+        err.status ? err.message : "Could not reach the server. Check your connection and try again."
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="loginPage">
-      <header className="topbar">
-        <p className="logo">
-          <img src={logo} alt="FinanceFlow Logo" className="brandLogoImg" />
-          <span>FinanceFlow</span>
-        </p>
-      </header>
+    <AuthLayout title="Log in" subtitle="Pick up where you left off.">
+      <form className="mainForm" onSubmit={handleSubmit}>
+        <div className="inputGroup">
+          <label htmlFor="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </div>
 
-      <main className="loginContainer">
-        <section className="loginCard">
-          <h1>Welcome Back</h1>
-          <p className="subtitle">
-            Sign in to continue managing your finances with confidence.
-          </p>
+        <div className="inputGroup">
+          <label htmlFor="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
 
-          <form className="loginForm" onSubmit={handleSubmit}>
-            <div className="inputGroup">
-              <label>Email</label>
-              <input
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
+        <p className="errorMsg" role="alert">{error}</p>
 
-            <div className="inputGroup">
-              <label>Password</label>
-              <input
-                type="password"
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
+        <button type="submit" className="primaryBtn fullBtn" disabled={loading}>
+          {loading ? "Logging in..." : "Log in"}
+        </button>
+      </form>
 
-            <div className="formOptions">
-              <label className="rememberMe">
-                <input type="checkbox" />
-                Remember me
-              </label>
-
-              <a href="#" className="forgotPassword">
-                Forgot password?
-              </a>
-            </div>
-
-            <p className="errorMsg">{error}</p>
-
-            <button type="submit" className="loginMainBtn" disabled={loading}>
-              {loading ? "Logging in..." : "Login"}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigate("/admin/login")}
-              style={{
-                width: "100%",
-                marginTop: "12px",
-                padding: "14px",
-                borderRadius: "25px",
-                border: "none",
-                background: "transparent",
-                color: "#3b5bdb",
-                fontSize: "15px",
-                fontWeight: "600",
-                cursor: "pointer",
-                textAlign: "center",
-              }}
-            >
-              Login as Admin
-            </button>
-          </form>
-
-          <p className="signupText">
-            Don&apos;t have an account?{" "}
-            <Link to="/signup" className="textLink">
-              Sign Up
-            </Link>
-          </p>
-        </section>
-      </main>
-    </div>
+      <p className="authSwitch">
+        New here? <Link to="/signup" className="textLink">Create account</Link>
+      </p>
+      <p className="authSwitch">
+        Managing the site? <Link to="/admin/login" className="textLink">Admin login</Link>
+      </p>
+    </AuthLayout>
   );
 }

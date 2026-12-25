@@ -2,40 +2,31 @@ const Cash = require("../models/Cash");
 
 exports.getCash = async (req, res) => {
   try {
-    const { userId } = req.query;
-
-    if (!userId) {
-      return res.status(400).json({ message: "userId is required" });
-    }
-
-    let cash = await Cash.findOne({ userId });
-
-    if (!cash) {
-      cash = await Cash.create({ userId, balance: 0 });
-    }
-
-    res.status(200).json(cash);
+    const cash = await Cash.findOne({ userId: req.user._id });
+    res.status(200).json({ balance: cash ? cash.balance : 0 });
   } catch (error) {
-    res.status(500).json({ message: "Failed to get cash", error: error.message });
+    console.error("getCash:", error.message);
+    res.status(500).json({ message: "Failed to get cash" });
   }
 };
 
 exports.updateCash = async (req, res) => {
   try {
-    const { userId, balance } = req.body;
+    const balance = Number(req.body.balance);
 
-    if (!userId) {
-      return res.status(400).json({ message: "userId is required" });
+    if (!Number.isFinite(balance) || balance < 0) {
+      return res.status(400).json({ message: "Enter a cash amount of 0 or more." });
     }
 
     const cash = await Cash.findOneAndUpdate(
-      { userId },
-      { balance: Number(balance) || 0 },
+      { userId: req.user._id },
+      { balance },
       { new: true, upsert: true }
     );
 
-    res.status(200).json(cash);
+    res.status(200).json({ balance: cash.balance });
   } catch (error) {
-    res.status(500).json({ message: "Failed to update cash", error: error.message });
+    console.error("updateCash:", error.message);
+    res.status(500).json({ message: "Failed to update cash" });
   }
 };

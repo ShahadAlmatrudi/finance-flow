@@ -12,7 +12,7 @@ exports.signup = async (req, res) => {
   try {
     const { fullname, email, password } = req.body;
 
-    if (!fullname || !email || !password) {
+    if (![fullname, email, password].every((v) => typeof v === "string" && v.trim())) {
       return res.status(400).json({
         message: "Full name, email, and password are required.",
       });
@@ -24,7 +24,7 @@ exports.signup = async (req, res) => {
       });
     }
 
-    const existingUser = await User.findOne({ email });
+    const existingUser = await User.findOne({ email: email.trim().toLowerCase() });
 
     if (existingUser) {
       return res.status(400).json({
@@ -50,9 +50,9 @@ exports.signup = async (req, res) => {
       token: generateToken(user._id),
     });
   } catch (error) {
+    console.error("auth:", error.message);
     res.status(500).json({
       message: "Signup failed.",
-      error: error.message,
     });
   }
 };
@@ -61,13 +61,13 @@ exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
+    if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
       return res.status(400).json({
         message: "Email and password are required.",
       });
     }
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: email.trim().toLowerCase() });
 
     if (!user) {
       return res.status(401).json({
@@ -93,9 +93,9 @@ exports.login = async (req, res) => {
       token: generateToken(user._id),
     });
   } catch (error) {
+    console.error("auth:", error.message);
     res.status(500).json({
       message: "Login failed.",
-      error: error.message,
     });
   }
 };

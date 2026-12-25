@@ -4,21 +4,14 @@ const Cash = require("../models/Cash");
 
 async function applyBalanceChange(transaction, reverse = false) {
   const amount = Number(transaction.amount);
-
   let change = transaction.type === "income" ? amount : -amount;
+  if (reverse) change = -change;
 
-  if (reverse) {
-    change = -change;
-  }
-
-  if (transaction.source === "card") {
-    if (!transaction.cardId) {
-      throw new Error("cardId is required for card transactions");
-    }
-
-    await Card.findByIdAndUpdate(transaction.cardId, {
-      $inc: { balance: change },
-    });
+  if (transaction.source === "card" && transaction.cardId) {
+    await Card.findOneAndUpdate(
+      { _id: transaction.cardId, userId: transaction.userId },
+      { $inc: { balance: change } }
+    );
   }
 
   if (transaction.source === "cash") {
@@ -30,92 +23,66 @@ async function applyBalanceChange(transaction, reverse = false) {
   }
 }
 
+// Prototype: returns three sample transactions, it does not read the PDF.
 exports.importPdfTransactions = async (req, res) => {
   try {
-    const { userId, cardId, source } = req.body;
+    const { source, cardId } = req.body;
+    const userId = req.user._id;
 
-    if (!userId || !source) {
-      return res.status(400).json({ message: "userId and source are required" });
+    if (source !== "card" && source !== "cash") {
+      return res.status(400).json({ message: "Choose card or cash as the source." });
     }
 
-    if (source === "card" && !cardId) {
-      return res.status(400).json({ message: "cardId is required for card import" });
+    let card = null;
+    if (source === "card") {
+      card = await Card.findOne({ _id: String(cardId || ""), userId });
+      if (!card) return res.status(404).json({ message: "Card not found" });
     }
 
-    const simulatedTransactions = [
-      {
-        userId,
-        cardId: source === "card" ? cardId : null,
-        source,
-        type: "expense",
-        amount: 35,
-        category: "Food",
-        description: "Simulated restaurant transaction",
-      },
-      {
-        userId,
-        cardId: source === "card" ? cardId : null,
-        source,
-        type: "expense",
-        amount: 120,
-        category: "Shopping",
-        description: "Simulated shopping transaction",
-      },
-      {
-        userId,
-        cardId: source === "card" ? cardId : null,
-        source,
-        type: "income",
-        amount: 500,
-        category: "Allowance",
-        description: "Simulated income transaction",
-      },
-    ];
+    const base = { userId, source, cardId: card ? card._id : null, date: new Date() };
 
-    const transactions = await Transaction.insertMany(simulatedTransactions);
+    const transactions = await Transaction.insertMany([
+      { ...base, type: "expense", amount: 35, category: "Food", description: "Simulated restaurant transaction" },
+      { ...base, type: "expense", amount: 120, category: "Shopping", description: "Simulated shopping transaction" },
+      { ...base, type: "income", amount: 500, category: "Allowance", description: "Simulated income transaction" },
+    ]);
 
     for (const transaction of transactions) {
       await applyBalanceChange(transaction);
     }
 
-    res.status(201).json({
-      message: "PDF import simulated successfully",
-      transactions,
-    });
+    res.status(201).json({ message: "PDF import simulated successfully", transactions });
   } catch (error) {
-    res.status(500).json({ message: "Failed to import transactions", error: error.message });
+    console.error("importPdfTransactions:", error.message);
+    res.status(500).json({ message: "Failed to import transactions" });
   }
 };
 
 exports.getTransactions = async (req, res) => {
   try {
-    const { userId } = req.query;
-
-    const transactions = await Transaction.find(userId ? { userId } : {})
-      .populate("cardId")
-      .sort({ date: -1 });
-
+    const transactions = await Transaction.find({ userId: req.user._id }).sort({ date: -1 });
     res.status(200).json(transactions);
   } catch (error) {
-    res.status(500).json({ message: "Failed to get transactions", error: error.message });
+    console.error("getTransactions:", error.message);
+    res.status(500).json({ message: "Failed to get transactions" });
   }
 };
 
 exports.deleteTransaction = async (req, res) => {
   try {
-    const transaction = await Transaction.findById(req.params.id);
+    // Delete first, so a repeated request cannot reverse the balance twice.
+    const transaction = await Transaction.findOneAndDelete({
+      _id: req.params.id,
+      userId: req.user._id,
+    });
 
-    if (!transaction) {
-      return res.status(404).json({ message: "Transaction not found" });
-    }
+    if (!transaction) return res.status(404).json({ message: "Transaction not found" });
 
     await applyBalanceChange(transaction, true);
-    await Transaction.findByIdAndDelete(req.params.id);
 
-    res.status(200).json({
-      message: "Transaction deleted and balance reversed successfully",
-    });
+    res.status(200).json({ message: "Transaction deleted and balance reversed successfully" });
   } catch (error) {
-    res.status(500).json({ message: "Failed to delete transaction", error: error.message });
+    console.error("deleteTransaction:", error.message);
+    res.status(500).json({ message: "Failed to delete transaction" });
   }
 };

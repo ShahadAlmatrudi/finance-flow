@@ -1,5 +1,7 @@
 const BudgetCategory = require("../models/BudgetCategory");
 
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 // GET /api/budget
 exports.getBudget = async (req, res) => {
   try {
@@ -15,13 +17,13 @@ exports.addCategory = async (req, res) => {
   try {
     const { name, limit } = req.body;
 
-    if (!name || !limit || Number(limit) <= 0) {
+    if (typeof name !== "string" || !name.trim() || !limit || Number(limit) <= 0) {
       return res.status(400).json({ message: "Category name and a valid limit are required." });
     }
 
     const exists = await BudgetCategory.findOne({
       user: req.user._id,
-      name: { $regex: new RegExp(`^${name}$`, "i") },
+      name: { $regex: new RegExp(`^${escapeRegExp(name.trim())}$`, "i") },
     });
 
     if (exists) {

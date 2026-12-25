@@ -1,12 +1,9 @@
 const express = require("express");
 const router = express.Router();
+const { protect } = require("../middleware/authMiddleware");
+const { addCard, getCards, updateCard, deleteCard } = require("../controllers/cardController");
 
-const {
-  addCard,
-  getCards,
-  updateCard,
-  deleteCard,
-} = require("../controllers/cardController");
+router.use(protect);
 
 router.post("/", addCard);
 router.get("/", getCards);

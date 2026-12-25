@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { getAppData, setCash } from "../utils/storage";
+import { HiOutlineBanknotes, HiOutlineCreditCard } from "react-icons/hi2";
+import { getAppData } from "../utils/storage";
 import { apiFetch } from "../utils/api";
-import logo from "../assets/financeflow-logo.png";
+import { formatDate, formatMoney } from "../utils/format";
+import AppSidebar from "../components/AppSidebar";
 
 export default function Budget() {
   const navigate = useNavigate();
 
-  const [sidebarUserName, setSidebarUserName] = useState("User");
-  const [sidebarAvatar, setSidebarAvatar] = useState("U");
 
   const [plan, setPlan] = useState({});
   const [cards, setCards] = useState([]);
@@ -21,19 +21,6 @@ export default function Budget() {
 
   const [updatedCashAmount, setUpdatedCashAmount] = useState("");
   const [cashUpdateError, setCashUpdateError] = useState("");
-
-  const formatMoney = (amount) => `$${Number(amount || 0).toLocaleString()}`;
-
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    if (Number.isNaN(date.getTime())) return dateString;
-
-    return date.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
 
   const loadFromAPI = async () => {
     try {
@@ -55,20 +42,14 @@ export default function Budget() {
       return;
     }
 
-    const fullName = appData.user?.fullname || "User";
-    const initials = fullName
-      .split(" ")
-      .map((part) => part[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase();
-
-    setSidebarUserName(fullName);
-    setSidebarAvatar(initials || "U");
 
     setPlan(appData.plan || {});
-    setCards(appData.cards || []);
-    setCashState(Number(appData.cash || 0));
+
+    apiFetch("/api/plans")
+      .then((data) => data.plans?.[0] && setPlan(data.plans[0]))
+      .catch(() => {});
+    apiFetch("/api/cards").then(setCards).catch(() => setCards([]));
+    apiFetch("/api/cash").then((data) => setCashState(data.balance)).catch(() => setCashState(0));
 
     loadFromAPI();
   }, [navigate]);
@@ -104,7 +85,7 @@ export default function Budget() {
     }
   };
 
-  const handleCashUpdate = (event) => {
+  const handleCashUpdate = async (event) => {
     event.preventDefault();
     setCashUpdateError("");
 
@@ -115,9 +96,16 @@ export default function Budget() {
       return;
     }
 
-    setCash(newCash);
-    setCashState(newCash);
-    setUpdatedCashAmount("");
+    try {
+      const data = await apiFetch("/api/cash", {
+        method: "PUT",
+        body: JSON.stringify({ balance: newCash }),
+      });
+      setCashState(data.balance);
+      setUpdatedCashAmount("");
+    } catch (err) {
+      setCashUpdateError(err.message);
+    }
   };
 
   const handleEditCategory = async (category) => {
@@ -161,79 +149,11 @@ export default function Budget() {
     }
   };
 
-  const handleLogout = () => {
-    if (window.confirm("Are you sure you want to log out?")) {
-      localStorage.removeItem("financeFlowData");
-      navigate("/signup");
-    }
-  };
-
-  const savingAmount = Number(plan.monthlySaving || 0);
-  const targetAmount = Number(plan.targetAmount || 0);
-
-  const savingWidth =
-    targetAmount > 0
-      ? Math.min((savingAmount / targetAmount) * 100, 100)
-      : savingAmount > 0
-      ? 100
-      : 0;
-
-  const cashWidth = Math.min((cash / 5000) * 100, 100);
-  const cardsWidth = Math.min(cards.length * 25, 100);
-  const categoriesWidth = Math.min(categories.length * 18, 100);
 
   return (
     <div className="appPageBody">
       <div className="appLayout">
-        <aside className="sidebar">
-          <div className="sidebarBrand">
-            <Link to="/dashboard" className="sidebarLogo">
-              <img src={logo} alt="FinanceFlow" className="sidebarLogoImg" />
-              <span>FinanceFlow</span>
-            </Link>
-          </div>
-
-          <nav className="sidebarNav">
-            <Link to="/dashboard" className="navItem">
-              Dashboard
-            </Link>
-            <Link to="/transactions" className="navItem">
-              Transactions
-            </Link>
-            <Link to="/budget" className="navItem active">
-              Budget
-            </Link>
-            <Link to="/analytics" className="navItem">
-              Analytics
-            </Link>
-            <Link to="/cards" className="navItem">
-              Cards
-            </Link>
-            <Link to="/notifications" className="navItem">
-              Notifications
-            </Link>
-            <Link to="/plans" className="navItem">
-              Plans
-            </Link>
-            <Link to="/profile-view" className="navItem">
-              Account Settings
-            </Link>
-          </nav>
-
-          <div className="sidebarUser">
-            <div className="sidebarAvatar">{sidebarAvatar}</div>
-            <div className="sidebarUserText">
-              <p className="sidebarUserName">{sidebarUserName}</p>
-              <button
-                className="sidebarLogoutBtn"
-                type="button"
-                onClick={handleLogout}
-              >
-                Logout
-              </button>
-            </div>
-          </div>
-        </aside>
+        <AppSidebar />
 
         <main className="mainContent">
           <header className="topBar">
@@ -246,72 +166,7 @@ export default function Budget() {
           </header>
 
           <section className="budgetTopGrid">
-            <article className="dashboardPanel budgetStatusPanel">
-              <div className="panelHeader">
-                <h2>Budget Status Overview</h2>
-              </div>
-
-              <div className="budgetStatusList">
-                <div className="statusRow">
-                  <div className="statusLabelRow">
-                    <span>Saving Target</span>
-                    <span>{formatMoney(savingAmount)}</span>
-                  </div>
-                  <div className="progressTrack">
-                    <div
-                      className="progressFill progressBlue"
-                      style={{ width: `${savingWidth}%` }}
-                    ></div>
-                  </div>
-                </div>
-
-                <div className="statusRow">
-                  <div className="statusLabelRow">
-                    <span>Cash Balance</span>
-                    <span>{formatMoney(cash)}</span>
-                  </div>
-                  <div className="progressTrack">
-                    <div
-                      className="progressFill progressGreen"
-                      style={{ width: `${cashWidth}%` }}
-                    ></div>
-                  </div>
-                </div>
-
-                <div className="statusRow">
-                  <div className="statusLabelRow">
-                    <span>Cards Added</span>
-                    <span>
-                      {cards.length} card{cards.length !== 1 ? "s" : ""}
-                    </span>
-                  </div>
-                  <div className="progressTrack">
-                    <div
-                      className="progressFill progressPurple"
-                      style={{ width: `${cardsWidth}%` }}
-                    ></div>
-                  </div>
-                </div>
-
-                <div className="statusRow">
-                  <div className="statusLabelRow">
-                    <span>Budget Categories</span>
-                    <span>
-                      {categories.length} categor
-                      {categories.length === 1 ? "y" : "ies"}
-                    </span>
-                  </div>
-                  <div className="progressTrack">
-                    <div
-                      className="progressFill progressOrange"
-                      style={{ width: `${categoriesWidth}%` }}
-                    ></div>
-                  </div>
-                </div>
-              </div>
-            </article>
-
-            <article className="dashboardPanel categoryManagePanel">
+                        <article className="dashboardPanel categoryManagePanel">
               <div className="panelHeader">
                 <h2>Category-wise Spending</h2>
               </div>
@@ -430,13 +285,12 @@ export default function Budget() {
                         key={card.id || card._id || card.number || index}
                       >
                         <div className="accountLeft">
-                          <div className="accountIcon">💳</div>
+                          <div className="accountIcon"><HiOutlineCreditCard /></div>
                           <div>
-                            <h4>{card.name || "Saved Card"}</h4>
+                            <h4>{card.cardName}</h4>
                             <p>
-                              {card.type || "Card"} ••••{" "}
-                              {card.number ? card.number.slice(-4) : "----"}{" "}
-                              {card.primary ? "• Primary" : ""}
+                              •••• {card.cardNumber}
+                              {card.primary ? ", primary" : ""}
                             </p>
                           </div>
                         </div>
@@ -449,7 +303,7 @@ export default function Budget() {
 
                     <div className="accountRow">
                       <div className="accountLeft">
-                        <div className="accountIcon">💵</div>
+                        <div className="accountIcon"><HiOutlineBanknotes /></div>
                         <div>
                           <h4>Cash</h4>
                           <p>Available balance</p>

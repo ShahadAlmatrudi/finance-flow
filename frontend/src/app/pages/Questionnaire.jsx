@@ -144,7 +144,7 @@ export default function Questionnaire() {
       <main className="flowWrapper">
         <section className="wideCard questionnaireCard">
           <div className="stepHeader centerHeader">
-            <span className="stepTag">Step 1 of 5</span>
+            <span className="stepTag">Step 1 of 3</span>
             <h1 className="pageTitle">Help Us Personalize Your Experience</h1>
             <p className="pageSubtitle">
               Answer a few quick questions so FinanceFlow can build a smarter
@@ -274,7 +274,7 @@ export default function Questionnaire() {
                 className="secondaryBtn"
                 onClick={() => navigate("/onboarding")}
               >
-                ← Back
+                Back
               </button>
 
               <button type="submit" className="primaryBtn" disabled={loading}>

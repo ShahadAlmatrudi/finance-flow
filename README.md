@@ -1,6 +1,6 @@
-# 💸 FinanceFlow
+# FinanceFlow
 
-## 🌐 Live Application
+## Live Application
 
 Frontend:  
 https://finance-flow-five-wine.vercel.app/
@@ -10,7 +10,7 @@ https://finance-flow-7fk1.onrender.com
 
 ---
 
-## 📌 Project Description
+## Project Description
 
 FinanceFlow is a full-stack web-based financial management application designed to help users track income and expenses, manage budgets, and plan future financial goals.
 
@@ -26,23 +26,36 @@ The goal of FinanceFlow is to make personal finance organized, clear, and easy t
 
 ---
 
-## ⚙️ Setup and Installation
+## Setup and Installation
 
 ### 1. Clone the repository
-bash git clone <https://github.com/ShahadAlmatrudi/finance-flow.git> 
+```bash
+git clone https://github.com/ShahadAlmatrudi/finance-flow.git
+```
 
-### 2. Frontend setup
-bash cd finance-flow/frontend npm install npm run dev 
+### 2. Backend
+```bash
+cd finance-flow/backend
+npm install
+cp .env.example .env   # then fill in MONGO_URI and JWT_SECRET
+npm run create-admin   # optional, needs ADMIN_EMAIL and ADMIN_PASSWORD in .env
+npm start
+```
 
-### 3. Backend setup
-bash cd finance-flow/backend npm install node server.js 
+### 3. Frontend
+```bash
+cd finance-flow/frontend
+npm install
+cp .env.example .env   # points the site at your local backend
+npm run dev
+```
 
 ### 4. Open the application
 http://localhost:5173/
 
 ---
 
-## 🚀 Usage Instructions
+## Usage Instructions
 
 ### 1. Landing Page
 - Users start on the landing page  
@@ -84,7 +97,7 @@ The system automatically updates:
 
 ---
 
-## 🧪 Example Usage
+## Example Usage
 
 Example transaction:
 
@@ -100,7 +113,7 @@ Result:
 
 ---
 
-## 🔌 API Endpoints (Sample)
+## API Endpoints (Sample)
 
 - POST /api/auth/signup  
 - POST /api/auth/login  
@@ -115,14 +128,14 @@ Result:
 
 ---
 
-## 🔑 Demo Account
+## Demo Account
 
 Email: demo@financeflow.com  
 Password: 123456  
 
 ---
 
-## 🛠️ Technologies Used
+## Technologies Used
 
 ### Frontend
 - React.js  
@@ -142,7 +155,7 @@ Password: 123456
 
 ---
 
-## 👩‍💻 Team Members and Roles
+## Team Members and Roles
 
 ### Guest & Regular User
 - Ola Alhodar  
@@ -171,15 +184,16 @@ Responsibilities:
 
 ---
 
-## ⚠️ Known Issues
+## Known Issues
 
-- PDF import is simulated (prototype only)  
+- PDF import is simulated (prototype only)
+- Admin pages show sample data and are not connected to the API yet  
 - Some UI pages may still rely on localStorage  
 - Minor responsiveness issues on smaller screens  
 
 ---
 
-## 🔮 Future Improvements
+## Future Improvements
 
 - Improve backend performance and scalability  
 - Enhance API security and validation  
@@ -189,7 +203,7 @@ Responsibilities:
 
 ---
 
-## 🔗 Wireframes
+## Wireframes
 
 User & Guest:  
 https://balsamiq.cloud/swxk4nn/p97z6se  
@@ -199,7 +213,7 @@ https://balsamiq.cloud/swxk4nn/pmlzhte
 
 ---
 
-## 📎 Notes
+## Notes
 <<<<<<< HEAD
 - All data is currently stored using localStorage  
 - This project focuses on frontend functionality and user experience

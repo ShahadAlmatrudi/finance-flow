@@ -7,20 +7,25 @@ exports.adminLogin = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    const admin = await Admin.findOne({ email });
+    if (typeof email !== "string" || typeof password !== "string") {
+      return res.status(400).json({ message: "Email and password are required." });
+    }
+
+    // Same message for both cases, so it does not reveal which emails exist.
+    const admin = await Admin.findOne({ email: email.trim().toLowerCase() });
     if (!admin) {
-      return res.status(404).json({ message: "Admin not found" });
+      return res.status(401).json({ message: "Invalid email or password." });
     }
 
     const isMatch = await bcrypt.compare(password, admin.password);
     if (!isMatch) {
-      return res.status(401).json({ message: "Invalid password" });
+      return res.status(401).json({ message: "Invalid email or password." });
     }
 
     const token = jwt.sign(
       { id: admin._id, role: "admin" },
       process.env.JWT_SECRET,
-      { expiresIn: "7d" }
+      { expiresIn: "8h" }
     );
 
     res.json({
@@ -28,16 +33,18 @@ exports.adminLogin = async (req, res) => {
       token,
     });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error("admin:", error.message);
+    res.status(500).json({ message: "Something went wrong." });
   }
 };
 // GET /api/admin/users
 exports.getAllUsers = async (req, res) => {
     try {
-      const users = await require("../models/User").find().select("-password");
+      const users = await require("../models/User").find().select("fullname email createdAt");
       res.json(users);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      console.error("admin:", error.message);
+      res.status(500).json({ message: "Something went wrong." });
     }
   };
   // DELETE /api/admin/users/:id
@@ -53,19 +60,21 @@ exports.deleteUser = async (req, res) => {
   
       res.json({ message: "User deleted successfully" });
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      console.error("admin:", error.message);
+      res.status(500).json({ message: "Something went wrong." });
     }
   };
   // GET /api/admin/transactions
 exports.getAllTransactions = async (req, res) => {
     try {
-      const Transaction = require("../models/transaction");
+      const Transaction = require("../models/Transaction");
   
       const transactions = await Transaction.find();
   
       res.json(transactions);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      console.error("admin:", error.message);
+      res.status(500).json({ message: "Something went wrong." });
     }
   };
   // GET /api/admin/categories
@@ -77,7 +86,8 @@ exports.getCategories = async (req, res) => {
   
       res.json(categories);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      console.error("admin:", error.message);
+      res.status(500).json({ message: "Something went wrong." });
     }
   };
   // POST /api/admin/categories
@@ -85,20 +95,25 @@ exports.createCategory = async (req, res) => {
     try {
       const Category = require("../models/BudgetCategory");
   
-      const category = await Category.create(req.body);
+      const category = await Category.create({
+        user: String(req.body.user || ""),
+        name: String(req.body.name || ""),
+        limit: Number(req.body.limit) || 0,
+      });
   
       res.status(201).json({
         message: "Category created successfully",
         category
       });
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      console.error("admin:", error.message);
+      res.status(500).json({ message: "Something went wrong." });
     }
   };
   // GET /api/admin/reports
 exports.getReports = async (req, res) => {
     try {
-      const Transaction = require("../models/transaction");
+      const Transaction = require("../models/Transaction");
   
       const totalTransactions = await Transaction.countDocuments();
   
@@ -116,7 +131,8 @@ exports.getReports = async (req, res) => {
         totalAmount: totalAmount[0]?.total || 0
       });
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      console.error("admin:", error.message);
+      res.status(500).json({ message: "Something went wrong." });
     }
   };
   // GET /api/admin/settings
@@ -128,6 +144,7 @@ exports.getSettings = async (req, res) => {
         status: "running"
       });
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      console.error("admin:", error.message);
+      res.status(500).json({ message: "Something went wrong." });
     }
   };

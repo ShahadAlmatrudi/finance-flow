@@ -15,6 +15,10 @@ const cardSchema = new mongoose.Schema(
       type: String,
       default: "My Card",
     },
+    primary: {
+      type: Boolean,
+      default: false,
+    },
     balance: {
       type: Number,
       required: true,

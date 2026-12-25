@@ -11,7 +11,6 @@ import { Bar } from "react-chartjs-2";
 import AdminSidebar from "../components/AdminSidebar";
 import AdminStatCard from "../components/AdminStatCard";
 import { defaultUsers, defaultActions } from "../data/adminData";
-import "../styles/admin.css";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 
@@ -81,8 +80,8 @@ function AdminDashboard() {
       {
         label: "User Growth",
         data: growthData,
-        backgroundColor: "rgba(37, 99, 235, 0.85)",
-        borderRadius: 10,
+        backgroundColor: "#3a72e8",
+        borderRadius: 6,
         borderSkipped: false,
         maxBarThickness: 48,
       },
@@ -100,7 +99,7 @@ function AdminDashboard() {
         display: false,
       },
       tooltip: {
-        backgroundColor: "#0f172a",
+        backgroundColor: "#14274b",
         titleColor: "#ffffff",
         bodyColor: "#ffffff",
         padding: 12,
@@ -120,7 +119,7 @@ function AdminDashboard() {
           drawBorder: false,
         },
         ticks: {
-          color: "#6b7280",
+          color: "#7487a8",
           font: {
             size: 12,
             weight: "600",
@@ -132,14 +131,14 @@ function AdminDashboard() {
         suggestedMax: 60,
         ticks: {
           stepSize: 20,
-          color: "#6b7280",
+          color: "#7487a8",
           font: {
             size: 12,
             weight: "600",
           },
         },
         grid: {
-          color: "#dbe3ef",
+          color: "rgba(116, 135, 168, 0.25)",
           borderDash: [4, 4],
           drawBorder: false,
         },

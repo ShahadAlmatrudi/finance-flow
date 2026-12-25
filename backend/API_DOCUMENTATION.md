@@ -1,3 +1,5 @@
+> **Access:** every endpoint except signup and the two logins needs an `Authorization: Bearer <token>` header. Admin endpoints need an admin token. The server takes the user from the token, so `userId` is never sent, and cards store the last 4 digits only.
+
 # FinanceFlow Admin API Documentation
 
 ## Base URL

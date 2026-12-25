@@ -1,6 +1,5 @@
 import { useState } from "react";
 import AdminSidebar from "../components/AdminSidebar";
-import "../styles/admin.css";
 
 const INIT_TRANSACTIONS = [
   { id: "TXN-001", user: "Alice Johnson", amount: 150, type: "Income", status: "Completed", date: "2023-10-26" },
@@ -13,11 +12,11 @@ const INIT_TRANSACTIONS = [
 ];
 
 const inputStyle = {
-  border: "1px solid #e2e8f0",
-  borderRadius: 6,
+  border: "1px solid var(--line)",
+  borderRadius: 8,
   padding: "6px 10px",
   fontSize: 13,
-  outline: "none",
+  color: "var(--ink)",
 };
 
 export default function AdminReports() {
@@ -61,63 +60,52 @@ export default function AdminReports() {
   const maxVal = Math.max(...monthlyIncome, ...monthlyExpense, 1);
 
   const top5 = [
-    { name: "Groceries", pct: "25%", color: "#3b82f6" },
-    { name: "Rent", pct: "20%", color: "#ef4444" },
-    { name: "Utilities", pct: "15%", color: "#f59e0b" },
-    { name: "Transportation", pct: "10%", color: "#10b981" },
-    { name: "Dining Out", pct: "8%", color: "#6366f1" },
-    { name: "Other", pct: "22%", color: "#9ca3af" },
+    { name: "Groceries", pct: "25%", color: "#2450a8" },
+    { name: "Rent", pct: "20%", color: "#3a72e8" },
+    { name: "Utilities", pct: "15%", color: "#9dbdf5" },
+    { name: "Transportation", pct: "10%", color: "#ffc24b" },
+    { name: "Dining Out", pct: "8%", color: "#ee6f57" },
+    { name: "Other", pct: "22%", color: "#7b5fd6" },
   ];
 
   const card = {
-    background: "#fff",
+    background: "var(--surface)",
     borderRadius: 12,
     padding: 20,
-    border: "1px solid #e8ecf0",
+    border: "1px solid var(--line)",
     marginBottom: 16,
   };
 
   const thStyle = {
     textAlign: "left",
     padding: "12px 16px",
-    fontSize: 12,
-    color: "#718096",
-    borderBottom: "1px solid #e8ecf0",
-    background: "#f7fafc",
+    fontSize: 13,
+    color: "var(--muted)",
+    borderBottom: "1px solid var(--line)",
+    background: "var(--tint)",
   };
 
   const tdStyle = {
     padding: "13px 16px",
     fontSize: 13,
-    borderBottom: "1px solid #f1f5f9",
-    color: "#2d3748",
+    borderBottom: "1px solid var(--line)",
+    color: "var(--ink)",
   };
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh", background: "#f4f6f9" }}>
+    <div className="admin-layout">
       <AdminSidebar />
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "auto" }}>
-        <div
-          style={{
-            background: "#fff",
-            borderBottom: "1px solid #e8ecf0",
-            padding: "0 24px",
-            height: 56,
-            display: "flex",
-            alignItems: "center",
-          }}
-        >
-          <span style={{ fontSize: 16, fontWeight: 600 }}>Financial Reports & Analytics</span>
-        </div>
+      <div className="admin-main" role="main">
+        <h1 className="admin-page-title">Financial Reports & Analytics</h1>
 
-        <div style={{ padding: 24 }}>
+        <div className="admin-content">
           <div style={{ ...card, display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginBottom: 16 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <label style={{ fontSize: 12, color: "#718096" }}>From:</label>
+              <label style={{ fontSize: 13, color: "var(--muted)" }}>From:</label>
               <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} style={inputStyle} />
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <label style={{ fontSize: 12, color: "#718096" }}>To:</label>
+              <label style={{ fontSize: 13, color: "var(--muted)" }}>To:</label>
               <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} style={inputStyle} />
             </div>
             <select style={inputStyle}>
@@ -125,11 +113,11 @@ export default function AdminReports() {
             </select>
             <button
               style={{
-                background: "#1da541",
-                color: "#fff",
+                background: "var(--blue)",
+                color: "white",
                 border: "none",
                 padding: "7px 14px",
-                borderRadius: 6,
+                borderRadius: 8,
                 fontSize: 13,
                 cursor: "pointer",
                 fontWeight: 500,
@@ -140,11 +128,11 @@ export default function AdminReports() {
             </button>
             <button
               style={{
-                background: "#3d3de4",
-                color: "#fff",
+                background: "var(--blue)",
+                color: "white",
                 border: "none",
                 padding: "7px 14px",
-                borderRadius: 6,
+                borderRadius: 8,
                 fontSize: 13,
                 cursor: "pointer",
                 fontWeight: 500,
@@ -154,21 +142,21 @@ export default function AdminReports() {
                 setToDate("");
               }}
             >
-              ↺ Refresh
+              Clear dates
             </button>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr", gap: 16, marginBottom: 16 }}>
+          <div className="report-grid">
             <div style={card}>
               <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 16 }}>Monthly Income vs. Expense</div>
               <div style={{ display: "flex", alignItems: "flex-end", gap: 4, height: 130, marginBottom: 8 }}>
                 {months.map((m, i) => (
-                  <div key={m} style={{ flex: 1, display: "flex", gap: 2, alignItems: "flex-end" }}>
+                  <div key={m} style={{ flex: 1, height: "100%", display: "flex", gap: 2, alignItems: "flex-end" }}>
                     <div
                       style={{
                         flex: 1,
                         height: `${(monthlyIncome[i] / maxVal) * 100}%`,
-                        background: "#22c55e",
+                        background: "var(--mint)",
                         borderRadius: "3px 3px 0 0",
                         minHeight: monthlyIncome[i] > 0 ? 4 : 0,
                       }}
@@ -177,7 +165,7 @@ export default function AdminReports() {
                       style={{
                         flex: 1,
                         height: `${(monthlyExpense[i] / maxVal) * 100}%`,
-                        background: "#ef4444",
+                        background: "var(--coral)",
                         borderRadius: "3px 3px 0 0",
                         minHeight: monthlyExpense[i] > 0 ? 4 : 0,
                       }}
@@ -188,7 +176,7 @@ export default function AdminReports() {
 
               <div style={{ display: "flex", gap: 8, marginBottom: 6 }}>
                 {months.map((m) => (
-                  <div key={m} style={{ flex: 1, fontSize: 9, color: "#a0aec0", textAlign: "center" }}>
+                  <div key={m} style={{ flex: 1, fontSize: 9, color: "var(--muted)", textAlign: "center" }}>
                     {m}
                   </div>
                 ))}
@@ -196,35 +184,35 @@ export default function AdminReports() {
 
               <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 30, marginTop: 12 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <span style={{ width: 12, height: 12, background: "#22c55e", borderRadius: 3 }} />
-                  <span style={{ fontSize: 13, fontWeight: 500, color: "#4a5568" }}>Income</span>
+                  <span style={{ width: 12, height: 12, background: "var(--mint)", borderRadius: 3 }} />
+                  <span style={{ fontSize: 13, fontWeight: 500, color: "var(--ink)" }}>Income</span>
                 </div>
 
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <span style={{ width: 12, height: 12, background: "#ef4444", borderRadius: 3 }} />
-                  <span style={{ fontSize: 13, fontWeight: 500, color: "#4a5568" }}>Expense</span>
+                  <span style={{ width: 12, height: 12, background: "var(--coral)", borderRadius: 3 }} />
+                  <span style={{ fontSize: 13, fontWeight: 500, color: "var(--ink)" }}>Expense</span>
                 </div>
               </div>
             </div>
 
             <div style={card}>
-              <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 16 }}>Top 5 Spending Categories</div>
+              <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 16 }}>Spending by category</div>
               {top5.map(({ name, pct, color }) => (
-                <div key={name} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#4a5568", marginBottom: 10 }}>
+                <div key={name} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "var(--ink)", marginBottom: 10 }}>
                   <span style={{ width: 12, height: 12, borderRadius: 4, background: color, display: "inline-block" }} />
                   <span style={{ flex: 1 }}>{name}</span>
-                  <span style={{ fontWeight: 600, color: "#1a1a2e" }}>{pct}</span>
+                  <span style={{ fontWeight: 600, color: "var(--ink)" }}>{pct}</span>
                 </div>
               ))}
             </div>
           </div>
 
           <div style={{ ...card, padding: 0, overflow: "hidden" }}>
-            <div style={{ padding: "14px 16px", borderBottom: "1px solid #e8ecf0", fontSize: 14, fontWeight: 600 }}>
+            <div style={{ padding: "14px 16px", borderBottom: "1px solid var(--line)", fontSize: 14, fontWeight: 600 }}>
               Recent User Activity
             </div>
 
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <div className="admin-table-wrap"><table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr>
                   {["User ID", "Username", "Action"].map((h) => (
@@ -249,7 +237,7 @@ export default function AdminReports() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </div>
         </div>
       </div>

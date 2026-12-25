@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import "../styles/admin.css";
+import { Link, useNavigate } from "react-router-dom";
+import { adminLogin } from "../../app/utils/api";
+import AuthLayout from "../../app/components/AuthLayout";
 
 function AdminLogin() {
   const navigate = useNavigate();
@@ -11,6 +12,7 @@ function AdminLogin() {
   });
 
   const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -41,7 +43,7 @@ function AdminLogin() {
     return newErrors;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const validationErrors = validateForm();
@@ -51,80 +53,66 @@ function AdminLogin() {
       return;
     }
 
-    const adminEmail = "admin@example.com";
-    const adminPassword = "Admin123";
+    setLoading(true);
 
-    if (
-      formData.email === adminEmail &&
-      formData.password === adminPassword
-    ) {
-      localStorage.setItem("isAdminLoggedIn", "true");
-      localStorage.setItem("currentAdminEmail", adminEmail);
-      navigate("/admin");
-    } else {
+    try {
+      const { token } = await adminLogin(formData);
+      localStorage.setItem("adminToken", token);
+      localStorage.setItem("currentAdminEmail", formData.email.trim());
+      navigate("/admin/dashboard");
+    } catch (error) {
       setErrors({
-        general: "Invalid admin credentials",
+        general: error.status
+          ? error.message
+          : "Could not reach the server. Check your connection and try again.",
       });
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="admin-login-page">
-      <div className="admin-login-card">
-        <h1 className="admin-login-title">Admin Login</h1>
-        <p className="admin-login-subtitle">
-          Sign in to access the FinanceFlow admin panel
-        </p>
-
-        <form onSubmit={handleSubmit} className="admin-login-form">
-          {errors.general && (
-            <p className="admin-error-message">{errors.general}</p>
-          )}
-
-          <div className="admin-form-group">
-            <label htmlFor="email">Email Address</label>
-            <input
-              id="email"
-              type="email"
-              name="email"
-              placeholder="Enter admin email"
-              value={formData.email}
-              onChange={handleChange}
-              className={errors.email ? "input-error" : ""}
-            />
-            {errors.email && (
-              <span className="admin-field-error">{errors.email}</span>
-            )}
-          </div>
-
-          <div className="admin-form-group">
-            <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              type="password"
-              name="password"
-              placeholder="Enter password"
-              value={formData.password}
-              onChange={handleChange}
-              className={errors.password ? "input-error" : ""}
-            />
-            {errors.password && (
-              <span className="admin-field-error">{errors.password}</span>
-            )}
-          </div>
-
-          <button type="submit" className="admin-login-btn">
-            Login
-          </button>
-        </form>
-
-        <div className="admin-login-note">
-          <p>Demo credentials:</p>
-          <p>Email: admin@example.com</p>
-          <p>Password: Admin123</p>
+    <AuthLayout title="Admin login" subtitle="For the FinanceFlow team only.">
+      <form className="mainForm" onSubmit={handleSubmit} noValidate>
+        <div className="inputGroup">
+          <label htmlFor="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            name="email"
+            autoComplete="username"
+            value={formData.email}
+            onChange={handleChange}
+            className={errors.email ? "inputError" : ""}
+          />
+          <p className="errorMsg">{errors.email}</p>
         </div>
-      </div>
-    </div>
+
+        <div className="inputGroup">
+          <label htmlFor="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            name="password"
+            autoComplete="current-password"
+            value={formData.password}
+            onChange={handleChange}
+            className={errors.password ? "inputError" : ""}
+          />
+          <p className="errorMsg">{errors.password}</p>
+        </div>
+
+        <p className="errorMsg" role="alert">{errors.general}</p>
+
+        <button type="submit" className="primaryBtn fullBtn" disabled={loading}>
+          {loading ? "Logging in..." : "Log in"}
+        </button>
+      </form>
+
+      <p className="authSwitch">
+        Not an admin? <Link to="/login" className="textLink">User login</Link>
+      </p>
+    </AuthLayout>
   );
 }
 

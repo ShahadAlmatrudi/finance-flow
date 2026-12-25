@@ -108,7 +108,7 @@ export default function Profile() {
       <main className="flowWrapper">
         <section className="formCard largeCard profileCard">
           <div className="stepHeader centerHeader">
-            <span className="stepTag">Step 2 of 5</span>
+            <span className="stepTag">Step 2 of 3</span>
             <h1 className="pageTitle">Your Financial Profile</h1>
             <p className="pageSubtitle">
               Tell us a little about your background so FinanceFlow can build a
@@ -194,11 +194,11 @@ export default function Profile() {
                 className={salaryError ? "inputError" : ""}
               >
                 <option value="">Select your income range</option>
-                <option>Less than $1,000</option>
-                <option>$1,000 - $3,000</option>
-                <option>$3,001 - $5,000</option>
-                <option>$5,001 - $10,000</option>
-                <option>$10,000+</option>
+                <option>Less than SAR 1,000</option>
+                <option>SAR 1,000 - SAR 3,000</option>
+                <option>SAR 3,001 - SAR 5,000</option>
+                <option>SAR 5,001 - SAR 10,000</option>
+                <option>SAR 10,000+</option>
               </select>
               <small className="errorMsg">{salaryError}</small>
             </div>
@@ -292,7 +292,7 @@ export default function Profile() {
                 className="secondaryBtn"
                 onClick={() => navigate("/questionnaire")}
               >
-                ← Back
+                Back
               </button>
 
               <button type="submit" className="primaryBtn">

@@ -2,410 +2,187 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getAppData } from "../utils/storage";
 import { apiFetch } from "../utils/api";
-import logo from "../assets/financeflow-logo.png";
+import { formatDate, formatMoney } from "../utils/format";
+import AppSidebar from "../components/AppSidebar";
+import FlowChart from "../components/FlowChart";
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const [firstName] = useState(() => (getAppData().user?.fullname || "there").split(" ")[0]);
 
-  const [fullName, setFullName] = useState("User");
-  const [firstName, setFirstName] = useState("User");
-  const [initials, setInitials] = useState("U");
-
-  const [cashAmount, setCashAmount] = useState(0);
+  const [cash, setCash] = useState(0);
   const [cards, setCards] = useState([]);
-  const [plan, setPlanState] = useState({});
-  const [profile, setProfileState] = useState({});
+  const [plan, setPlan] = useState(() => getAppData().plan || {});
   const [transactions, setTransactions] = useState([]);
   const [categories, setCategories] = useState([]);
-
-  const formatMoney = (amount) => `$${Number(amount || 0).toLocaleString()}`;
-
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    if (Number.isNaN(date.getTime())) return dateString;
-
-    return date.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
-    const appData = getAppData();
-
-    if (!appData.user) {
-      navigate("/signup");
+    if (!getAppData().user) {
+      navigate("/login");
       return;
     }
 
-    const full = appData.user?.fullname || "User";
-    const first = full.split(" ")[0];
-    const userInitials = full
-      .split(" ")
-      .map((p) => p[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase();
-
-    setFullName(full);
-    setFirstName(first);
-    setInitials(userInitials || "U");
-
-    setCashAmount(Number(appData.cash || 0));
-    setCards(appData.cards || []);
-    setPlanState(appData.plan || {});
-    setProfileState(appData.profile || {});
-    setTransactions(appData.transactions || []);
-    setCategories(appData.plan?.categories || []);
-
-    const loadDashboard = async () => {
+    const load = async () => {
       try {
-        const data = await apiFetch("/api/dashboard/summary");
+        const [summary, cardsData, cashData, transactionsData] = await Promise.all([
+          apiFetch("/api/dashboard/summary"),
+          apiFetch("/api/cards"),
+          apiFetch("/api/cash"),
+          apiFetch("/api/transactions"),
+        ]);
 
-        if (data.categories) {
-          setCategories(data.categories);
-        }
-
-        if (data.plan) {
-          setPlanState(data.plan);
-        }
-      } catch (err) {
-        console.error("Could not load dashboard summary from server:", err.message);
+        setCategories(summary.categories || []);
+        if (summary.plan) setPlan(summary.plan);
+        setCards(cardsData);
+        setCash(cashData.balance);
+        setTransactions(transactionsData);
+      } catch (error) {
+        setLoadError(`Could not load your dashboard. ${error.message}`);
+      } finally {
+        setLoading(false);
       }
     };
 
-    loadDashboard();
+    load();
   }, [navigate]);
 
-  const handleLogout = () => {
-    if (window.confirm("Are you sure you want to log out?")) {
-      localStorage.removeItem("financeFlowData");
-      navigate("/signup");
-    }
-  };
+  const totalLimit = categories.reduce((sum, c) => sum + Number(c.limit || 0), 0);
+  const totalSpent = categories.reduce((sum, c) => sum + Number(c.spent || 0), 0);
+  const left = totalLimit - totalSpent;
+  const cardsTotal = cards.reduce((sum, card) => sum + Number(card.balance || 0), 0);
 
-  const primaryCard = cards.find((card) => card.primary);
-  const latestCard = cards.length > 0 ? cards[cards.length - 1] : null;
-
-  const primaryCardLabel = primaryCard
-    ? `Primary card: ${primaryCard.type || "Card"} •••• ${
-        primaryCard.number ? primaryCard.number.slice(-4) : "----"
-      }`
-    : latestCard
-    ? `Latest card: ${latestCard.type || "Card"} •••• ${
-        latestCard.number ? latestCard.number.slice(-4) : "----"
-      }`
-    : "No primary card set";
-
-  const hasProfile = !!profile && !!profile.salaryRange;
-
-  const savingPercent = plan.monthlySaving
-    ? Math.min(
-        Math.round(
-          (Number(plan.monthlySaving) /
-            Math.max(Number(plan.targetAmount || plan.monthlySaving), 1)) *
-            100
-        ),
-        100
-      )
-    : 0;
-
-  const cardsPercent = Math.min(cards.length * 30, 100);
-  const categoryCount = categories.length || 0;
-  const budgetPercent = Math.min(categoryCount * 20, 100);
+  let budgetHeading = `${formatMoney(left)} left of your ${formatMoney(totalLimit)} budget`;
+  if (left < 0) budgetHeading = `${formatMoney(-left)} over your ${formatMoney(totalLimit)} budget`;
+  if (!categories.length) budgetHeading = loading ? "Loading your budget..." : "No budget yet";
 
   return (
     <div className="appPageBody">
       <div className="appLayout">
-        <aside className="sidebar">
-          <div className="sidebarBrand">
-            <Link to="/dashboard" className="sidebarLogo">
-              <img src={logo} alt="FinanceFlow" className="sidebarLogoImg" />
-              <span>FinanceFlow</span>
-            </Link>
-          </div>
-
-          <nav className="sidebarNav">
-            <Link to="/dashboard" className="navItem active">
-              Dashboard
-            </Link>
-            <Link to="/transactions" className="navItem">
-              Transactions
-            </Link>
-            <Link to="/budget" className="navItem">
-              Budget
-            </Link>
-            <Link to="/analytics" className="navItem">
-              Analytics
-            </Link>
-            <Link to="/cards" className="navItem">
-              Cards
-            </Link>
-            <Link to="/notifications" className="navItem">
-              Notifications
-            </Link>
-            <Link to="/plans" className="navItem">
-              Plans
-            </Link>
-            <Link to="/profile-view" className="navItem">
-              Account Settings
-            </Link>
-          </nav>
-
-          <div className="sidebarUser">
-            <div className="sidebarAvatar">{initials}</div>
-            <div className="sidebarUserText">
-              <p className="sidebarUserName">{fullName}</p>
-              <button
-                className="sidebarLogoutBtn"
-                type="button"
-                onClick={handleLogout}
-              >
-                Logout
-              </button>
-            </div>
-          </div>
-        </aside>
+        <AppSidebar />
 
         <main className="mainContent">
           <header className="topBar">
-            <div>
-              <h1 className="pageHeading">
-                Welcome back, <span>{firstName}</span> 👋
-              </h1>
-              <p className="pageSubheading">
-                Here is a quick overview of your finances.
-              </p>
-            </div>
-
-            <div className="topBarRight">
-              <input
-                type="text"
-                className="searchInput"
-                placeholder="Search accounts..."
-              />
-              <Link to="/notifications" className="notificationBtn">
-                🔔
-              </Link>
-            </div>
+            <h1 className="pageHeading">Hi, {firstName}</h1>
+            <Link to="/transactions" className="primaryBtn">Import transactions</Link>
           </header>
 
-          <section className="financeCards">
-            <article className="financeCard cashCard">
-              <div className="financeCardTop">
-                <h3>Cash</h3>
-                <span className="financeIcon">💵</span>
-              </div>
-              <p className="financeLabel">Available Balance</p>
-              <h2 className="financeAmount">{formatMoney(cashAmount)}</h2>
-              <Link to="/budget" className="cardActionBtn">
-                View Details
-              </Link>
-            </article>
+          {loadError && <p className="pageAlert" role="alert">{loadError}</p>}
 
-            <article className="financeCard cardBalanceCard">
-              <div className="financeCardTop">
-                <h3>Cards</h3>
-                <span className="financeIcon">💳</span>
-              </div>
-              <p className="financeLabel">Total Saved Cards</p>
-              <h2 className="financeAmount">{cards.length}</h2>
-              <p className="financeSmallText">{primaryCardLabel}</p>
-              <Link to="/cards" className="cardActionBtn">
-                Manage Cards
-              </Link>
-            </article>
+          <section className="dashboardPanel flowPanel">
+            <div className="panelHeader">
+              <h2>{budgetHeading}</h2>
+              <Link to="/budget" className="textLink">Edit budget</Link>
+            </div>
 
-            <article className="financeCard savingCard">
-              <div className="financeCardTop">
-                <h3>Saving Goal</h3>
-                <span className="financeIcon">🎯</span>
-              </div>
-              <p className="financeLabel">Monthly Saving Plan</p>
-              <h2 className="financeAmount">
-                {formatMoney(plan.monthlySaving || 0)}
-              </h2>
-              <p className="financeSmallText">{plan.goalName || "No goal yet"}</p>
-              <Link to="/plans" className="cardActionBtn">
-                View Plan
-              </Link>
-            </article>
+            {categories.length > 0 ? (
+              <FlowChart
+                total={totalLimit}
+                sourceLabel="Budget"
+                items={categories.map((c) => ({ name: c.name, value: Number(c.spent || 0) }))}
+                restLabel="Left to spend"
+              />
+            ) : (
+              !loading && (
+                <div className="emptyPanelState">
+                  Add categories with a monthly limit to see how your budget splits up.
+                  <Link to="/budget" className="primaryBtn">Add a category</Link>
+                </div>
+              )
+            )}
+          </section>
+
+          <section className="balanceStrip" aria-label="Balances">
+            <Link to="/cards" className="balanceItem">
+              <span>Cash</span>
+              <strong>{formatMoney(cash)}</strong>
+              <small>On hand</small>
+            </Link>
+            <Link to="/cards" className="balanceItem">
+              <span>Cards</span>
+              <strong>{formatMoney(cardsTotal)}</strong>
+              <small>
+                {cards.length === 0
+                  ? "No cards added"
+                  : `Across ${cards.length} card${cards.length === 1 ? "" : "s"}`}
+              </small>
+            </Link>
+            <Link to="/plans" className="balanceItem balanceGoal">
+              <span>{plan.goalName || "Saving goal"}</span>
+              <strong>{plan.targetAmount ? formatMoney(plan.targetAmount) : "Not set"}</strong>
+              <small>
+                {plan.monthlySaving
+                  ? `${formatMoney(plan.monthlySaving)} a month until ${formatDate(plan.targetDate)}`
+                  : "Create a plan to start saving"}
+              </small>
+            </Link>
           </section>
 
           <section className="dashboardGrid">
-            <div className="dashboardPanel recentTransactionsPanel">
+            <div className="dashboardPanel">
               <div className="panelHeader">
-                <h2>Recent Transactions</h2>
+                <h2>Recent transactions</h2>
+                <Link to="/transactions" className="textLink">See all</Link>
               </div>
 
-              <div className="transactionList">
-                {!transactions.length ? (
-                  <div className="emptyPanelState">
-                    No transactions yet. Start by adding one from the Transactions page.
-                  </div>
-                ) : (
-                  transactions.slice(0, 5).map((transaction, index) => (
-                    <div className="transactionItem" key={transaction.id || index}>
-                      <div className="transactionLeft">
-                        <h4>{transaction.title}</h4>
-                        <p>
-                          {transaction.category} •{" "}
-                          {transaction.paymentLabel ||
-                            transaction.paymentMethod ||
-                            "Payment"}{" "}
-                          • {formatDate(transaction.date)}
-                        </p>
+              {transactions.length === 0 ? (
+                <div className="emptyPanelState">
+                  Transactions you import will show up here.
+                </div>
+              ) : (
+                <div className="transactionList">
+                  {transactions.slice(0, 5).map((transaction) => (
+                    <div className="transactionItem" key={transaction._id}>
+                      <div>
+                        <h4>{transaction.description}</h4>
+                        <p>{transaction.category}, {formatDate(transaction.date)}</p>
                       </div>
-
-                      <div
-                        className={`transactionRight ${
-                          transaction.type === "income"
-                            ? "positiveAmount"
-                            : "negativeAmount"
-                        }`}
+                      <strong
+                        className={transaction.type === "income" ? "positiveAmount" : "negativeAmount"}
                       >
                         {transaction.type === "income" ? "+" : "-"}
                         {formatMoney(transaction.amount)}
-                      </div>
+                      </strong>
                     </div>
-                  ))
-                )}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
 
-            <div className="dashboardPanel monthOverviewPanel">
+            <div className="dashboardPanel">
               <div className="panelHeader">
-                <h2>This Month Overview</h2>
+                <h2>Category limits</h2>
               </div>
 
-              <div className="progressList">
-                <div className="progressItem">
-                  <div className="progressLabelRow">
-                    <span>Income Status</span>
-                    <span>{hasProfile ? "Profile complete" : "Profile incomplete"}</span>
-                  </div>
-                  <div className="progressTrack">
-                    <div
-                      className="progressFill progressBlue"
-                      style={{ width: hasProfile ? "100%" : "20%" }}
-                    ></div>
-                  </div>
-                </div>
-
-                <div className="progressItem">
-                  <div className="progressLabelRow">
-                    <span>Saving Progress</span>
-                    <span>{savingPercent}%</span>
-                  </div>
-                  <div className="progressTrack">
-                    <div
-                      className="progressFill progressGreen"
-                      style={{ width: `${savingPercent}%` }}
-                    ></div>
-                  </div>
-                </div>
-
-                <div className="progressItem">
-                  <div className="progressLabelRow">
-                    <span>Cards Setup</span>
-                    <span>
-                      {cards.length} card{cards.length !== 1 ? "s" : ""}
-                    </span>
-                  </div>
-                  <div className="progressTrack">
-                    <div
-                      className="progressFill progressPurple"
-                      style={{ width: `${cardsPercent}%` }}
-                    ></div>
-                  </div>
-                </div>
-
-                <div className="progressItem">
-                  <div className="progressLabelRow">
-                    <span>Budget Categories</span>
-                    <span>
-                      {categoryCount} categor{categoryCount === 1 ? "y" : "ies"}
-                    </span>
-                  </div>
-                  <div className="progressTrack">
-                    <div
-                      className="progressFill progressOrange"
-                      style={{ width: `${budgetPercent}%` }}
-                    ></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="dashboardPanel budgetPanel">
-              <div className="panelHeader">
-                <h2>Budget Categories</h2>
-                <Link to="/budget" className="panelLink">
-                  Manage
-                </Link>
-              </div>
-
-              <div className="categoryList">
-                {!categories.length ? (
-                  <div className="emptyPanelState">
-                    No categories added yet. Create your budget categories in plan setup.
-                  </div>
-                ) : (
-                  categories.map((category, index) => {
+              {categories.length === 0 ? (
+                <div className="emptyPanelState">Your category limits will show up here.</div>
+              ) : (
+                <div className="categoryList">
+                  {categories.map((category) => {
                     const spent = Number(category.spent || 0);
                     const limit = Number(category.limit || 0);
-                    const remaining = Math.max(0, limit - spent);
-                    const percent =
-                      limit > 0 ? Math.min((spent / limit) * 100, 100) : 0;
+                    const percent = limit > 0 ? Math.round((spent / limit) * 100) : 0;
 
                     return (
-                      <div
-                        className="categoryItem"
-                        key={category._id || category.name || index}
-                      >
+                      <div className="categoryItem" key={category._id}>
                         <div className="categoryTopRow">
                           <span className="categoryName">{category.name}</span>
                           <span className="categoryAmounts">
-                            {formatMoney(spent)} / {formatMoney(limit)}
+                            {formatMoney(spent)} of {formatMoney(limit)}
                           </span>
                         </div>
-
                         <div className="categoryBar">
                           <div
-                            className="categoryBarFill"
-                            style={{ width: `${percent}%` }}
-                          ></div>
-                        </div>
-
-                        <div className="categoryBottomRow">
-                          <span>{Math.round(percent)}% used</span>
-                          <span>{formatMoney(remaining)} left</span>
+                            className={`categoryBarFill ${percent >= 90 ? "nearLimit" : ""}`}
+                            style={{ width: `${Math.min(percent, 100)}%` }}
+                          />
                         </div>
                       </div>
                     );
-                  })
-                )}
-              </div>
-            </div>
-
-            <div className="dashboardPanel goalPanel">
-              <div className="panelHeader">
-                <h2>Main Goal</h2>
-              </div>
-
-              <div className="goalBox">
-                <p className="goalType">{plan.goalType || "No goal type"}</p>
-                <h3 className="goalName">
-                  {plan.goalName || "No goal created yet"}
-                </h3>
-                <p className="goalMeta">
-                  Target amount: {formatMoney(plan.targetAmount || 0)}
-                </p>
-                <p className="goalMeta">
-                  Target date: {plan.targetDate ? formatDate(plan.targetDate) : "--"}
-                </p>
-              </div>
+                  })}
+                </div>
+              )}
             </div>
           </section>
         </main>

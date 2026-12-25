@@ -1,36 +1,39 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import "../styles/admin.css";
+import { NavLink, useNavigate } from "react-router-dom";
+import {
+  HiOutlineArrowsRightLeft,
+  HiOutlineChartBar,
+  HiOutlineCog6Tooth,
+  HiOutlineHome,
+  HiOutlineMoon,
+  HiOutlineSun,
+  HiOutlineTag,
+  HiOutlineUsers,
+} from "react-icons/hi2";
+import Brand from "../../app/components/Brand";
 
-function AdminSidebar() {
-  const location = useLocation();
+const LINKS = [
+  { label: "Dashboard", path: "/admin/dashboard", icon: HiOutlineHome },
+  { label: "Users", path: "/admin/users", icon: HiOutlineUsers },
+  { label: "Transactions", path: "/admin/transactions", icon: HiOutlineArrowsRightLeft },
+  { label: "Categories", path: "/admin/categories", icon: HiOutlineTag },
+  { label: "Reports", path: "/admin/reports", icon: HiOutlineChartBar },
+  { label: "Settings", path: "/admin/settings", icon: HiOutlineCog6Tooth },
+];
+
+export default function AdminSidebar() {
   const navigate = useNavigate();
-
-  const [darkMode, setDarkMode] = useState(
-    localStorage.getItem("theme") === "dark"
-  );
-
-  const links = [
-    { label: "Dashboard", path: "/admin/dashboard" },
-    { label: "Users", path: "/admin/users" },
-    { label: "Transactions", path: "/admin/transactions" },
-    { label: "Categories", path: "/admin/categories" },
-    { label: "Reports", path: "/admin/reports" },
-    { label: "Settings", path: "/admin/settings" },
-  ];
+  const [darkMode, setDarkMode] = useState(localStorage.getItem("theme") === "dark");
 
   useEffect(() => {
-    if (darkMode) {
-      document.body.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-    } else {
-      document.body.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-    }
+    document.body.classList.toggle("dark", darkMode);
+    localStorage.setItem("theme", darkMode ? "dark" : "light");
+    // Dark mode belongs to the admin area only.
+    return () => document.body.classList.remove("dark");
   }, [darkMode]);
 
   const handleLogout = () => {
-    localStorage.removeItem("isAdminLoggedIn");
+    localStorage.removeItem("adminToken");
     localStorage.removeItem("currentAdminEmail");
     navigate("/admin/login");
   };
@@ -38,45 +41,30 @@ function AdminSidebar() {
   return (
     <aside className="admin-sidebar">
       <div>
-        <div className="admin-sidebar-brand">
-          <h2>FinanceFlow</h2>
-          <span>Admin Panel</span>
-        </div>
+        <Brand to="/admin/dashboard" />
+        <p className="admin-sample-note">Admin panel, showing sample data</p>
 
-        <nav className="admin-sidebar-nav">
-          {links.map((link) => (
-            <Link
-              key={link.label}
-              to={link.path}
-              className={`admin-sidebar-link ${
-                location.pathname === link.path ? "active-link" : ""
-              }`}
+        <nav className="admin-sidebar-nav" aria-label="Admin">
+          {LINKS.map(({ label, path, icon: Icon }) => (
+            <NavLink
+              key={path}
+              to={path}
+              className={({ isActive }) => `navItem ${isActive ? "active" : ""}`}
             >
-              {link.label}
-            </Link>
+              <Icon aria-hidden="true" />
+              {label}
+            </NavLink>
           ))}
         </nav>
       </div>
 
       <div className="admin-sidebar-footer">
-        <button
-          type="button"
-          className="admin-theme-toggle"
-          onClick={() => setDarkMode(!darkMode)}
-        >
-          {darkMode ? "☀ Light Mode" : "🌙 Dark Mode"}
+        <button type="button" onClick={() => setDarkMode(!darkMode)}>
+          {darkMode ? <HiOutlineSun /> : <HiOutlineMoon />}
+          {darkMode ? "Light mode" : "Dark mode"}
         </button>
-
-        <button
-          type="button"
-          className="admin-logout-btn"
-          onClick={handleLogout}
-        >
-          Logout
-        </button>
+        <button type="button" onClick={handleLogout}>Log out</button>
       </div>
     </aside>
   );
 }
-
-export default AdminSidebar;

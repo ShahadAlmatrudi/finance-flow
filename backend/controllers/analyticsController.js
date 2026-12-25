@@ -51,7 +51,7 @@ exports.getAnalyticsSummary = async (req, res) => {
     }
 
     if (latestPlan?.monthlySaving) {
-      insights.push({ title: "Saving commitment", text: `You are planning to save $${latestPlan.monthlySaving} every month.` });
+      insights.push({ title: "Saving commitment", text: `You are planning to save SAR ${latestPlan.monthlySaving.toLocaleString()} every month.` });
     }
 
     res.status(200).json({

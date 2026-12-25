@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { getAppData, saveAppData } from "../utils/storage";
-import logo from "../assets/financeflow-logo.png";
+import { apiFetch } from "../utils/api";
+import { getInitials } from "../utils/format";
+import AppSidebar from "../components/AppSidebar";
 
 export default function ProfileView() {
   const navigate = useNavigate();
 
-  const [sidebarUserName, setSidebarUserName] = useState("User");
-  const [sidebarAvatar, setSidebarAvatar] = useState("U");
 
   const [profileSummaryAvatar, setProfileSummaryAvatar] = useState("U");
   const [profileSummaryName, setProfileSummaryName] = useState("User Name");
@@ -15,12 +15,9 @@ export default function ProfileView() {
   const [summaryOccupation, setSummaryOccupation] = useState("Not set");
   const [summaryIncomeRange, setSummaryIncomeRange] = useState("Not set");
   const [summaryCountry, setSummaryCountry] = useState("Not set");
-  const [summary2FA, setSummary2FA] = useState("Disabled");
 
   const [editFullname, setEditFullname] = useState("");
   const [editEmail, setEditEmail] = useState("");
-  const [editPassword, setEditPassword] = useState("");
-  const [editConfirmPassword, setEditConfirmPassword] = useState("");
 
   const [editAge, setEditAge] = useState("");
   const [editCountry, setEditCountry] = useState("");
@@ -34,12 +31,9 @@ export default function ProfileView() {
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [budgetAlerts, setBudgetAlerts] = useState(true);
   const [monthlySummary, setMonthlySummary] = useState(false);
-  const [twoFactorAuth, setTwoFactorAuth] = useState(false);
 
   const [editFullnameError, setEditFullnameError] = useState("");
   const [editEmailError, setEditEmailError] = useState("");
-  const [editPasswordError, setEditPasswordError] = useState("");
-  const [editConfirmPasswordError, setEditConfirmPasswordError] = useState("");
 
   const [editAgeError, setEditAgeError] = useState("");
   const [editCountryError, setEditCountryError] = useState("");
@@ -58,18 +52,10 @@ export default function ProfileView() {
     const data = getAppData();
     const user = data.user || {};
     const profile = data.profile || {};
-    const settings = data.settings || {};
 
     const fullName = user.fullname || "User";
-    const initials = fullName
-      .split(" ")
-      .map((part) => part[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase();
+    const initials = getInitials(fullName);
 
-    setSidebarUserName(fullName);
-    setSidebarAvatar(initials || "U");
 
     setProfileSummaryAvatar(initials || "U");
     setProfileSummaryName(fullName);
@@ -78,7 +64,6 @@ export default function ProfileView() {
     setSummaryOccupation(profile.occupation || "Not set");
     setSummaryIncomeRange(profile.salaryRange || "Not set");
     setSummaryCountry(profile.country || "Not set");
-    setSummary2FA(settings.twoFactorAuth ? "Enabled" : "Disabled");
   };
 
   const loadPageData = () => {
@@ -89,13 +74,10 @@ export default function ProfileView() {
       emailNotifications: true,
       budgetAlerts: true,
       monthlySummary: false,
-      twoFactorAuth: false,
     };
 
     setEditFullname(user.fullname || "");
     setEditEmail(user.email || "");
-    setEditPassword(user.password || "");
-    setEditConfirmPassword(user.password || "");
 
     setEditAge(profile.age || "");
     setEditCountry(profile.country || "");
@@ -109,7 +91,6 @@ export default function ProfileView() {
     setEmailNotifications(settings.emailNotifications ?? true);
     setBudgetAlerts(settings.budgetAlerts ?? true);
     setMonthlySummary(settings.monthlySummary ?? false);
-    setTwoFactorAuth(settings.twoFactorAuth ?? false);
 
     refreshSummary();
   };
@@ -125,20 +106,9 @@ export default function ProfileView() {
     loadPageData();
   }, [navigate]);
 
-  const handleLogout = () => {
-    const shouldLogout = window.confirm("Are you sure you want to log out?");
-
-    if (shouldLogout) {
-      localStorage.removeItem("financeFlowData");
-      navigate("/signup");
-    }
-  };
-
   const clearAccountErrors = () => {
     setEditFullnameError("");
     setEditEmailError("");
-    setEditPasswordError("");
-    setEditConfirmPasswordError("");
   };
 
   const clearFinancialErrors = () => {
@@ -152,7 +122,7 @@ export default function ProfileView() {
     setEditObligationAmountError("");
   };
 
-  const handleAccountSubmit = (event) => {
+  const handleAccountSubmit = async (event) => {
     event.preventDefault();
     clearAccountErrors();
     setAccountSuccessMsg("");
@@ -167,44 +137,33 @@ export default function ProfileView() {
     if (editEmail.trim() === "") {
       setEditEmailError("Email is required.");
       isValid = false;
-    } else if (!editEmail.includes("@")) {
-      setEditEmailError("Email must contain '@'.");
-      isValid = false;
-    } else if (!editEmail.endsWith(".com")) {
-      setEditEmailError("Email must end with '.com'.");
-      isValid = false;
-    }
-
-    if (editPassword.trim() === "") {
-      setEditPasswordError("Password is required.");
-      isValid = false;
-    } else if (editPassword.trim().length < 6) {
-      setEditPasswordError("Password must be at least 6 characters.");
-      isValid = false;
-    }
-
-    if (editConfirmPassword.trim() === "") {
-      setEditConfirmPasswordError("Please confirm your password.");
-      isValid = false;
-    } else if (editPassword !== editConfirmPassword) {
-      setEditConfirmPasswordError("Passwords do not match.");
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(editEmail.trim())) {
+      setEditEmailError("Enter an email like name@example.com.");
       isValid = false;
     }
 
     if (!isValid) return;
 
-    const data = getAppData();
+    try {
+      const result = await apiFetch("/api/users/me", {
+        method: "PUT",
+        body: JSON.stringify({ fullname: editFullname.trim(), email: editEmail.trim() }),
+      });
 
-    data.user = {
-      ...data.user,
-      fullname: editFullname.trim(),
-      email: editEmail.trim(),
-      password: editPassword.trim(),
-    };
+      const data = getAppData();
+      data.user = {
+        ...data.user,
+        fullname: result.user.fullname,
+        email: result.user.email,
+      };
+      delete data.user.password;
+      saveAppData(data);
 
-    saveAppData(data);
-    setAccountSuccessMsg("Account information saved successfully.");
-    refreshSummary();
+      setAccountSuccessMsg("Account information saved.");
+      refreshSummary();
+    } catch (error) {
+      setEditEmailError(error.message);
+    }
   };
 
   const handleFinancialSubmit = (event) => {
@@ -292,7 +251,6 @@ export default function ProfileView() {
       emailNotifications,
       budgetAlerts,
       monthlySummary,
-      twoFactorAuth,
     };
 
     saveAppData(data);
@@ -303,55 +261,7 @@ export default function ProfileView() {
   return (
     <div className="appPageBody">
       <div className="appLayout">
-        <aside className="sidebar">
-          <div className="sidebarBrand">
-            <Link to="/dashboard" className="sidebarLogo">
-              <img src={logo} alt="FinanceFlow" className="sidebarLogoImg" />
-              <span>FinanceFlow</span>
-            </Link>
-          </div>
-
-          <nav className="sidebarNav">
-            <Link to="/dashboard" className="navItem">
-              Dashboard
-            </Link>
-            <Link to="/transactions" className="navItem">
-              Transactions
-            </Link>
-            <Link to="/budget" className="navItem">
-              Budget
-            </Link>
-            <Link to="/analytics" className="navItem">
-              Analytics
-            </Link>
-            <Link to="/cards" className="navItem">
-              Cards
-            </Link>
-            <Link to="/notifications" className="navItem">
-              Notifications
-            </Link>
-            <Link to="/plans" className="navItem">
-              Plans
-            </Link>
-            <Link to="/profile-view" className="navItem active">
-              Account Settings
-            </Link>
-          </nav>
-
-          <div className="sidebarUser">
-            <div className="sidebarAvatar">{sidebarAvatar}</div>
-            <div className="sidebarUserText">
-              <p className="sidebarUserName">{sidebarUserName}</p>
-              <button
-                className="sidebarLogoutBtn"
-                type="button"
-                onClick={handleLogout}
-              >
-                Logout
-              </button>
-            </div>
-          </div>
-        </aside>
+        <AppSidebar />
 
         <main className="mainContent">
           <header className="topBar">
@@ -389,11 +299,6 @@ export default function ProfileView() {
                 <div className="profileSummaryStat">
                   <span className="profileSummaryLabel">Country</span>
                   <strong>{summaryCountry}</strong>
-                </div>
-
-                <div className="profileSummaryStat">
-                  <span className="profileSummaryLabel">2FA</span>
-                  <strong>{summary2FA}</strong>
                 </div>
               </div>
             </article>
@@ -453,21 +358,6 @@ export default function ProfileView() {
                   </label>
                 </div>
 
-                <div className="toggleSettingRow">
-                  <div>
-                    <h3>Two-Factor Authentication</h3>
-                    <p>Add an extra layer of protection to your account.</p>
-                  </div>
-                  <label className="switch">
-                    <input
-                      type="checkbox"
-                      checked={twoFactorAuth}
-                      onChange={(e) => setTwoFactorAuth(e.target.checked)}
-                    />
-                    <span className="slider"></span>
-                  </label>
-                </div>
-
                 <div className="settingsActionRow">
                   <button type="submit" className="primaryBtn smallBtn">
                     Save Preferences
@@ -517,44 +407,6 @@ export default function ProfileView() {
                       className={editEmailError ? "inputError" : ""}
                     />
                     <small className="errorMsg">{editEmailError}</small>
-                  </div>
-                </div>
-
-                <div className="settingsGrid">
-                  <div className="inputGroup">
-                    <label htmlFor="editPassword">Password</label>
-                    <input
-                      type="password"
-                      id="editPassword"
-                      placeholder="Enter password"
-                      value={editPassword}
-                      onChange={(e) => {
-                        setEditPassword(e.target.value);
-                        setEditPasswordError("");
-                      }}
-                      className={editPasswordError ? "inputError" : ""}
-                    />
-                    <small className="errorMsg">{editPasswordError}</small>
-                  </div>
-
-                  <div className="inputGroup">
-                    <label htmlFor="editConfirmPassword">
-                      Confirm Password
-                    </label>
-                    <input
-                      type="password"
-                      id="editConfirmPassword"
-                      placeholder="Confirm password"
-                      value={editConfirmPassword}
-                      onChange={(e) => {
-                        setEditConfirmPassword(e.target.value);
-                        setEditConfirmPasswordError("");
-                      }}
-                      className={editConfirmPasswordError ? "inputError" : ""}
-                    />
-                    <small className="errorMsg">
-                      {editConfirmPasswordError}
-                    </small>
                   </div>
                 </div>
 
@@ -652,11 +504,11 @@ export default function ProfileView() {
                       className={editSalaryRangeError ? "inputError" : ""}
                     >
                       <option value="">Select your income range</option>
-                      <option>Less than $1,000</option>
-                      <option>$1,000 - $3,000</option>
-                      <option>$3,001 - $5,000</option>
-                      <option>$5,001 - $10,000</option>
-                      <option>$10,000+</option>
+                      <option>Less than SAR 1,000</option>
+                      <option>SAR 1,000 - SAR 3,000</option>
+                      <option>SAR 3,001 - SAR 5,000</option>
+                      <option>SAR 5,001 - SAR 10,000</option>
+                      <option>SAR 10,000+</option>
                     </select>
                     <small className="errorMsg">{editSalaryRangeError}</small>
                   </div>

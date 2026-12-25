@@ -1,6 +1,5 @@
 import { useState } from "react";
 import AdminSidebar from "../components/AdminSidebar";
-import "../styles/admin.css";
 
 function Toggle({ on, onToggle }) {
   return (
@@ -10,7 +9,7 @@ function Toggle({ on, onToggle }) {
         width: 40,
         height: 22,
         borderRadius: 20,
-        background: on ? "#63b3ed" : "#cbd5e0",
+        background: on ? "var(--blue)" : "var(--line-strong)",
         cursor: "pointer",
         position: "relative",
         transition: "background 0.2s",
@@ -21,7 +20,7 @@ function Toggle({ on, onToggle }) {
           width: 18,
           height: 18,
           borderRadius: "50%",
-          background: "#fff",
+          background: "var(--surface)",
           position: "absolute",
           top: 2,
           left: on ? 20 : 2,
@@ -114,17 +113,17 @@ export default function AdminSettings() {
   const inp = {
     width: "100%",
     padding: "8px 12px",
-    border: "1px solid #e2e8f0",
+    border: "1px solid var(--line)",
     borderRadius: 8,
     fontSize: 13,
-    outline: "none",
+    color: "var(--ink)",
     marginBottom: 14,
     boxSizing: "border-box",
   };
 
   const btn = {
-    background: "#3434e7",
-    color: "#fff",
+    background: "var(--blue)",
+    color: "white",
     border: "none",
     padding: "8px 16px",
     borderRadius: 8,
@@ -139,7 +138,7 @@ export default function AdminSettings() {
     justifyContent: "space-between",
     alignItems: "center",
     padding: "10px 0",
-    borderBottom: "1px solid #f7fafc",
+    borderBottom: "1px solid var(--tint)",
   };
 
   const sectionTitle = {
@@ -147,21 +146,21 @@ export default function AdminSettings() {
     fontWeight: 600,
     marginBottom: 14,
     paddingBottom: 10,
-    borderBottom: "1px solid #e8ecf0",
+    borderBottom: "1px solid var(--line)",
   };
 
   const card = {
-    background: "#fff",
+    background: "var(--surface)",
     borderRadius: 12,
     padding: 20,
-    border: "1px solid #e8ecf0",
+    border: "1px solid var(--line)",
     marginBottom: 16,
   };
 
   const successStyle = {
-    background: "#f0fff4",
-    border: "1px solid #9ae6b4",
-    color: "#276749",
+    background: "var(--mint-soft)",
+    border: "1px solid var(--mint)",
+    color: "var(--mint-ink)",
     padding: "10px 16px",
     borderRadius: 8,
     marginTop: 10,
@@ -169,9 +168,9 @@ export default function AdminSettings() {
   };
 
   const errorStyle = {
-    background: "#fff5f5",
-    border: "1px solid #feb2b2",
-    color: "#c53030",
+    background: "var(--coral-soft)",
+    border: "1px solid var(--coral)",
+    color: "var(--coral-ink)",
     padding: "10px 16px",
     borderRadius: 8,
     marginTop: 10,
@@ -179,39 +178,28 @@ export default function AdminSettings() {
   };
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh", background: "#f4f6f9" }}>
+    <div className="admin-layout">
       <AdminSidebar />
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "auto" }}>
-        <div
-          style={{
-            background: "#fff",
-            borderBottom: "1px solid #e8ecf0",
-            padding: "0 24px",
-            height: 56,
-            display: "flex",
-            alignItems: "center",
-          }}
-        >
-          <span style={{ fontSize: 16, fontWeight: 600 }}>System Settings</span>
-        </div>
+      <div className="admin-main" role="main">
+        <h1 className="admin-page-title">System Settings</h1>
 
-        <div style={{ padding: 24 }}>
+        <div className="admin-content">
           <div style={card}>
             <div style={sectionTitle}>General Settings</div>
-            <label style={{ fontSize: 12, color: "#718096", display: "block", marginBottom: 6 }}>
-              Application Name <span style={{ color: "#e53e3e" }}>*</span>
+            <label style={{ fontSize: 13, color: "var(--muted)", display: "block", marginBottom: 6 }}>
+              Application Name <span style={{ color: "var(--coral-ink)" }}>*</span>
             </label>
             <input
-              style={{ ...inp, border: !general.appName.trim() ? "1px solid #fed7d7" : inp.border }}
+              style={{ ...inp, border: !general.appName.trim() ? "1px solid var(--coral)" : inp.border }}
               placeholder="e.g. MoneyPlan"
               value={general.appName}
               onChange={(e) => setGeneral({ ...general, appName: e.target.value })}
             />
             {!general.appName.trim() && (
-              <div style={{ color: "#e53e3e", fontSize: 11, marginTop: -10, marginBottom: 10 }}>Required</div>
+              <div style={{ color: "var(--coral-ink)", fontSize: 13, marginTop: -10, marginBottom: 10 }}>Required</div>
             )}
 
-            <label style={{ fontSize: 12, color: "#718096", display: "block", marginBottom: 6 }}>Default Currency</label>
+            <label style={{ fontSize: 13, color: "var(--muted)", display: "block", marginBottom: 6 }}>Default Currency</label>
             <select style={inp} value={general.currency} onChange={(e) => setGeneral({ ...general, currency: e.target.value })}>
               <option value="SAR">SAR (ريال)</option>
               <option value="USD">USD ($)</option>
@@ -222,8 +210,8 @@ export default function AdminSettings() {
               Save General Settings
             </button>
 
-            {saved.general && <div style={successStyle}>✓ {saved.general}</div>}
-            {error.general && <div style={errorStyle}>✕ {error.general}</div>}
+            {saved.general && <div style={successStyle}>{saved.general}</div>}
+            {error.general && <div style={errorStyle}>{error.general}</div>}
           </div>
 
           <div style={card}>
@@ -233,7 +221,7 @@ export default function AdminSettings() {
               <Toggle on={userSettings.allowReg} onToggle={() => setUserSettings({ ...userSettings, allowReg: !userSettings.allowReg })} />
             </div>
 
-            <label style={{ fontSize: 12, color: "#718096", display: "block", margin: "12px 0 6px" }}>Default User Role</label>
+            <label style={{ fontSize: 13, color: "var(--muted)", display: "block", margin: "12px 0 6px" }}>Default User Role</label>
             <select
               style={inp}
               value={userSettings.defaultRole}
@@ -255,8 +243,8 @@ export default function AdminSettings() {
               Save User Settings
             </button>
 
-            {saved.user && <div style={successStyle}>✓ {saved.user}</div>}
-            {error.user && <div style={errorStyle}>✕ {error.user}</div>}
+            {saved.user && <div style={successStyle}>{saved.user}</div>}
+            {error.user && <div style={errorStyle}>{error.user}</div>}
           </div>
 
           <div style={card}>
@@ -271,7 +259,7 @@ export default function AdminSettings() {
               <Toggle on={notif.sms} onToggle={() => setNotif({ ...notif, sms: !notif.sms })} />
             </div>
 
-            <label style={{ fontSize: 12, color: "#718096", display: "block", margin: "12px 0 6px" }}>Daily Digest Email</label>
+            <label style={{ fontSize: 13, color: "var(--muted)", display: "block", margin: "12px 0 6px" }}>Daily Digest Email</label>
             <select style={inp} value={notif.digest} onChange={(e) => setNotif({ ...notif, digest: e.target.value })}>
               <option>Daily</option>
               <option>Weekly</option>
@@ -282,8 +270,8 @@ export default function AdminSettings() {
               Save Notification Settings
             </button>
 
-            {saved.notif && <div style={successStyle}>✓ {saved.notif}</div>}
-            {error.notif && <div style={errorStyle}>✕ {error.notif}</div>}
+            {saved.notif && <div style={successStyle}>{saved.notif}</div>}
+            {error.notif && <div style={errorStyle}>{error.notif}</div>}
           </div>
 
           <div style={card}>
@@ -293,41 +281,41 @@ export default function AdminSettings() {
               <Toggle on={security.tfa} onToggle={() => setSecurity({ ...security, tfa: !security.tfa })} />
             </div>
 
-            <label style={{ fontSize: 12, color: "#718096", display: "block", margin: "12px 0 6px" }}>
-              Minimum Password Length <span style={{ color: "#e53e3e" }}>*</span>
+            <label style={{ fontSize: 13, color: "var(--muted)", display: "block", margin: "12px 0 6px" }}>
+              Minimum Password Length <span style={{ color: "var(--coral-ink)" }}>*</span>
             </label>
             <input
               type="number"
               min={1}
               max={32}
-              style={{ ...inp, border: !security.minPass || security.minPass < 1 ? "1px solid #fed7d7" : inp.border }}
+              style={{ ...inp, border: !security.minPass || security.minPass < 1 ? "1px solid var(--coral)" : inp.border }}
               value={security.minPass}
               onChange={(e) => setSecurity({ ...security, minPass: Number(e.target.value) })}
             />
             {(!security.minPass || security.minPass < 1) && (
-              <div style={{ color: "#e53e3e", fontSize: 11, marginTop: -10, marginBottom: 10 }}>Required</div>
+              <div style={{ color: "var(--coral-ink)", fontSize: 13, marginTop: -10, marginBottom: 10 }}>Required</div>
             )}
 
-            <label style={{ fontSize: 12, color: "#718096", display: "block", marginBottom: 6 }}>
-              Session Timeout (minutes) <span style={{ color: "#e53e3e" }}>*</span>
+            <label style={{ fontSize: 13, color: "var(--muted)", display: "block", marginBottom: 6 }}>
+              Session Timeout (minutes) <span style={{ color: "var(--coral-ink)" }}>*</span>
             </label>
             <input
               type="number"
               min={1}
-              style={{ ...inp, border: !security.timeout || security.timeout < 1 ? "1px solid #fed7d7" : inp.border }}
+              style={{ ...inp, border: !security.timeout || security.timeout < 1 ? "1px solid var(--coral)" : inp.border }}
               value={security.timeout}
               onChange={(e) => setSecurity({ ...security, timeout: Number(e.target.value) })}
             />
             {(!security.timeout || security.timeout < 1) && (
-              <div style={{ color: "#e53e3e", fontSize: 11, marginTop: -10, marginBottom: 10 }}>Required</div>
+              <div style={{ color: "var(--coral-ink)", fontSize: 13, marginTop: -10, marginBottom: 10 }}>Required</div>
             )}
 
             <button style={btn} onClick={saveSecurity}>
               Save Security Settings
             </button>
 
-            {saved.security && <div style={successStyle}>✓ {saved.security}</div>}
-            {error.security && <div style={errorStyle}>✕ {error.security}</div>}
+            {saved.security && <div style={successStyle}>{saved.security}</div>}
+            {error.security && <div style={errorStyle}>{error.security}</div>}
           </div>
         </div>
       </div>

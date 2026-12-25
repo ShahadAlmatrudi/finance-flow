@@ -255,7 +255,7 @@ export default function PlanSetup() {
         <section className="formCard extraLargeCard planCard">
           <div className="stepHeader centerHeader">
             <span className="stepTag">
-              {editingPlan ? "Edit Plan" : "Step 3 of 5"}
+              {editingPlan ? "Edit Plan" : "Step 3 of 3"}
             </span>
 
             <h1 className="pageTitle">
@@ -272,7 +272,7 @@ export default function PlanSetup() {
 
           <form id="planForm" className="mainForm" onSubmit={handleSubmit}>
             <div className="cardSection">
-              <h2 className="subSectionTitle">1. Main Financial Goal</h2>
+              <h2 className="subSectionTitle">Main Financial Goal</h2>
 
               <div className="inputGroup">
                 <label htmlFor="goal-type">Goal Type</label>
@@ -347,7 +347,7 @@ export default function PlanSetup() {
             </div>
 
             <div className="cardSection">
-              <h2 className="subSectionTitle">2. Saving Plan</h2>
+              <h2 className="subSectionTitle">Saving Plan</h2>
 
               <div className="formRow">
                 <div className="inputGroup">
@@ -406,7 +406,7 @@ export default function PlanSetup() {
             </div>
 
             <div className="cardSection">
-              <h2 className="subSectionTitle">3. Monthly Budget Categories</h2>
+              <h2 className="subSectionTitle">Monthly Budget Categories</h2>
 
               <p className="sectionHelper">
                 Select the categories you want FinanceFlow to track, then set a
@@ -460,7 +460,7 @@ export default function PlanSetup() {
                   navigate(editingPlan ? "/plans" : "/profile");
                 }}
               >
-                ← Back
+                Back
               </button>
 
               <button type="submit" className="primaryBtn" disabled={loading}>

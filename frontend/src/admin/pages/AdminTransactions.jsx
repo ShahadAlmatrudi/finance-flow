@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
+import SortIcon from "../components/SortIcon";
 import AdminSidebar from "../components/AdminSidebar";
-import "../styles/admin.css";
 
 const INIT_TRANSACTIONS = [
   { id: "TXN-001", user: "Alice Johnson", amount: 150, type: "Income", status: "Completed", date: "2023-10-26" },
@@ -13,37 +13,37 @@ const INIT_TRANSACTIONS = [
 ];
 
 const inputStyle = {
-  border: "1px solid #e2e8f0",
-  borderRadius: 6,
+  border: "1px solid var(--line)",
+  borderRadius: 8,
   padding: "6px 10px",
   fontSize: 13,
-  outline: "none",
+  color: "var(--ink)",
 };
 
 const thStyle = {
   textAlign: "left",
   padding: "12px 16px",
-  fontSize: 12,
-  color: "#718096",
-  borderBottom: "1px solid #e8ecf0",
-  background: "#f7fafc",
+  fontSize: 13,
+  color: "var(--muted)",
+  borderBottom: "1px solid var(--line)",
+  background: "var(--tint)",
 };
 
 const tdStyle = {
   padding: "13px 16px",
   fontSize: 13,
-  borderBottom: "1px solid #f1f5f9",
-  color: "#2d3748",
+  borderBottom: "1px solid var(--line)",
+  color: "var(--ink)",
 };
 
 const BTN = {
   danger: {
-    background: "#fff5f5",
-    color: "#c53030",
+    background: "var(--coral-soft)",
+    color: "var(--coral-ink)",
     border: "none",
     padding: "6px 12px",
-    borderRadius: 6,
-    fontSize: 12,
+    borderRadius: 8,
+    fontSize: 13,
     cursor: "pointer",
     fontWeight: 500,
   },
@@ -51,14 +51,14 @@ const BTN = {
 
 function Badge({ type }) {
   const map = {
-    Income: { bg: "#f0fff4", color: "#276749" },
-    Expense: { bg: "#fff5f5", color: "#9b2c2c" },
-    Transfer: { bg: "#ebf4ff", color: "#1a365d" },
-    Completed: { bg: "#f0fff4", color: "#276749" },
-    Pending: { bg: "#fffbeb", color: "#92400e" },
-    Failed: { bg: "#fff5f5", color: "#9b2c2c" },
+    Income: { bg: "var(--mint-soft)", color: "var(--mint-ink)" },
+    Expense: { bg: "var(--coral-soft)", color: "var(--coral-ink)" },
+    Transfer: { bg: "var(--sky-soft)", color: "var(--blue-ink)" },
+    Completed: { bg: "var(--mint-soft)", color: "var(--mint-ink)" },
+    Pending: { bg: "var(--sun-soft)", color: "var(--sun-ink)" },
+    Failed: { bg: "var(--coral-soft)", color: "var(--coral-ink)" },
   };
-  const s = map[type] || { bg: "#f7fafc", color: "#4a5568" };
+  const s = map[type] || { bg: "var(--tint)", color: "var(--ink)" };
 
   return (
     <span
@@ -66,7 +66,7 @@ function Badge({ type }) {
         display: "inline-block",
         padding: "3px 10px",
         borderRadius: 20,
-        fontSize: 11,
+        fontSize: 13,
         fontWeight: 500,
         background: s.bg,
         color: s.color,
@@ -132,34 +132,23 @@ export default function AdminTransactions() {
     });
 
   const deleteTxn = (id) => setTxns(txns.filter((t) => t.id !== id));
-  const arrow = (f) => (sortField === f ? (sortDir === "asc" ? "↑" : "↓") : "↕");
-  const fmtAmt = (amt) => (amt >= 0 ? `+$${amt.toFixed(2)}` : `-$${Math.abs(amt).toFixed(2)}`);
+  const arrow = (f) => <SortIcon active={sortField === f} direction={sortDir} />;
+  const fmtAmt = (amt) => (amt >= 0 ? `+SAR ${amt.toFixed(2)}` : `-SAR ${Math.abs(amt).toFixed(2)}`);
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh", background: "#f4f6f9" }}>
+    <div className="admin-layout">
       <AdminSidebar />
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "auto" }}>
-        <div
-          style={{
-            background: "#fff",
-            borderBottom: "1px solid #e8ecf0",
-            padding: "0 24px",
-            height: 56,
-            display: "flex",
-            alignItems: "center",
-          }}
-        >
-          <span style={{ fontSize: 16, fontWeight: 600 }}>Transaction Management</span>
-        </div>
+      <div className="admin-main" role="main">
+        <h1 className="admin-page-title">Transaction Management</h1>
 
-        <div style={{ padding: 24 }}>
-          <div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e8ecf0", overflow: "hidden" }}>
+        <div className="admin-content">
+          <div style={{ background: "var(--surface)", borderRadius: 12, border: "1px solid var(--line)", overflow: "hidden" }}>
             <div
               style={{
                 padding: "14px 16px",
                 display: "flex",
                 gap: 8,
-                borderBottom: "1px solid #e8ecf0",
+                borderBottom: "1px solid var(--line)",
                 flexWrap: "wrap",
                 alignItems: "center",
               }}
@@ -181,16 +170,16 @@ export default function AdminTransactions() {
                 ))}
               </select>
               <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                <span style={{ fontSize: 12, color: "#718096" }}>From:</span>
+                <span style={{ fontSize: 13, color: "var(--muted)" }}>From:</span>
                 <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} style={inputStyle} />
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                <span style={{ fontSize: 12, color: "#718096" }}>To:</span>
+                <span style={{ fontSize: 13, color: "var(--muted)" }}>To:</span>
                 <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} style={inputStyle} />
               </div>
             </div>
 
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <div className="admin-table-wrap"><table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr>
                   {[
@@ -217,7 +206,7 @@ export default function AdminTransactions() {
                   <tr key={t.id}>
                     <td style={tdStyle}>{t.id}</td>
                     <td style={tdStyle}>{t.user}</td>
-                    <td style={{ ...tdStyle, color: t.amount >= 0 ? "#276749" : "#c53030", fontWeight: 500 }}>
+                    <td style={{ ...tdStyle, color: t.amount >= 0 ? "var(--mint-ink)" : "var(--coral-ink)", fontWeight: 500 }}>
                       {fmtAmt(t.amount)}
                     </td>
                     <td style={tdStyle}>
@@ -236,20 +225,20 @@ export default function AdminTransactions() {
                 ))}
                 {filtered.length === 0 && (
                   <tr>
-                    <td colSpan={7} style={{ ...tdStyle, textAlign: "center", color: "#a0aec0" }}>
+                    <td colSpan={7} style={{ ...tdStyle, textAlign: "center", color: "var(--muted)" }}>
                       No transactions found
                     </td>
                   </tr>
                 )}
               </tbody>
-            </table>
+            </table></div>
 
             <div
               style={{
                 padding: "10px 16px",
-                fontSize: 12,
-                color: "#718096",
-                borderTop: "1px solid #f1f5f9",
+                fontSize: 13,
+                color: "var(--muted)",
+                borderTop: "1px solid var(--line)",
               }}
             >
               Showing {filtered.length} of {txns.length} transactions

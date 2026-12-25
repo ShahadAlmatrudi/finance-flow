@@ -1,114 +1,119 @@
 import { Link } from "react-router-dom";
-import logo from "../assets/financeflow-logo.png";
+import { HiArrowDownRight, HiArrowUpRight } from "react-icons/hi2";
+import Brand from "../components/Brand";
+import FlowChart from "../components/FlowChart";
+
+const EXAMPLE_MONTH = [
+  { name: "Rent", value: 2400 },
+  { name: "Food and dining", value: 1150 },
+  { name: "Transport", value: 620 },
+  { name: "Shopping", value: 480 },
+];
 
 export default function Landing() {
   return (
-    <div>
-      <header className="header">
-        <p className="logo">
-          <img src={logo} alt="FinanceFlow Logo" className="brandLogoImg" />
-          <span>FinanceFlow</span>
-        </p>
-
-        <div className="headerbtns">
-          <a href="#about" className="headbtn">
-            About Us
-          </a>
-          <a href="#features" className="headbtn">
-            Features
-          </a>
-          <a href="#contact" className="headbtn">
-            Contact
-          </a>
-
-          <div className="login">
-            <Link to="/login" className="loginbtn login-outline">
-              Login
-            </Link>
-            <Link to="/signup" className="loginbtn login-fill">
-              Sign Up
-            </Link>
-          </div>
-        </div>
+    <div className="landing">
+      <header className="siteHeader">
+        <Brand />
+        <nav className="siteNav" aria-label="Site">
+          <a href="#features">Features</a>
+          <a href="#about">About</a>
+          <Link to="/login">Log in</Link>
+          <Link to="/signup" className="primaryBtn">Create account</Link>
+        </nav>
       </header>
 
-      <section className="aboutUs" id="about">
-        <div className="heroContent">
-          <div className="heroText">
-            <span className="heroBadge">Smart budgeting made simple</span>
-            <h1>Take Control of Your Finances. Start Planning Today.</h1>
+      <main>
+        <section className="hero">
+          <div className="heroCopy">
+            <h1>See where your money goes.</h1>
             <p>
-              FinanceFlow helps you track expenses, build realistic budgets, and
-              move toward your financial goals with confidence.
+              FinanceFlow splits your month into rent, food, savings and everything
+              else, so you know what is left before you spend it.
             </p>
-
             <div className="heroActions">
-              <Link to="/signup" className="primaryBtn">
-                Get Started
-              </Link>
-              <Link to="/login" className="secondaryBtn">
-                Log In
-              </Link>
+              <Link to="/signup" className="primaryBtn">Create account</Link>
+              <Link to="/login" className="secondaryBtn">Log in</Link>
             </div>
           </div>
 
-          <div className="heroPreview">
-            <div className="previewCard">
-              <p className="miniTitle">This Month</p>
-              <h3>SAR 4,850</h3>
-              <p className="miniMuted">Budget remaining</p>
-            </div>
+          <figure className="heroFlow">
+            <figcaption>
+              <strong>SAR 6,500</strong> in an example month
+            </figcaption>
+            <FlowChart
+              total={6500}
+              sourceLabel="Monthly income"
+              items={EXAMPLE_MONTH}
+              restLabel="Savings"
+              height={400}
+            />
+          </figure>
+        </section>
 
-            <div className="previewCard">
-              <p className="miniTitle">Savings Goal</p>
-              <h3>68%</h3>
-              <p className="miniMuted">Emergency fund progress</p>
+        <section className="featuresSection" id="features">
+          <h2>Three things to check each month</h2>
+
+          <div className="featureRow">
+            <div>
+              <h3>What you can still spend</h3>
+              <p>Set a limit for each category. The bar fills as you spend, so you see trouble early.</p>
+            </div>
+            <div className="featureDemo">
+              <div className="categoryTopRow">
+                <span className="categoryName">Food and dining</span>
+                <span className="categoryAmounts">SAR 1,150 of SAR 1,400</span>
+              </div>
+              <div className="categoryBar"><div className="categoryBarFill" style={{ width: "82%" }} /></div>
+              <div className="categoryTopRow">
+                <span className="categoryName">Transport</span>
+                <span className="categoryAmounts">SAR 620 of SAR 900</span>
+              </div>
+              <div className="categoryBar"><div className="categoryBarFill" style={{ width: "69%" }} /></div>
             </div>
           </div>
+
+          <div className="featureRow">
+            <div>
+              <h3>What came in and went out</h3>
+              <p>Every transaction updates the card or cash it belongs to. Search by name or category.</p>
+            </div>
+            <div className="featureDemo">
+              <div className="demoTransaction">
+                <span className="transactionTypeIcon incomeIcon"><HiArrowUpRight /></span>
+                <span>Salary</span>
+                <strong className="positiveAmount">+SAR 6,500</strong>
+              </div>
+              <div className="demoTransaction">
+                <span className="transactionTypeIcon expenseIcon"><HiArrowDownRight /></span>
+                <span>Groceries</span>
+                <strong className="negativeAmount">-SAR 215</strong>
+              </div>
+            </div>
+          </div>
+
+          <div className="featureRow">
+            <div>
+              <h3>How close your goal is</h3>
+              <p>Name a goal, choose a monthly amount and a date, and follow it to the end.</p>
+            </div>
+            <div className="featureDemo">
+              <div className="categoryTopRow">
+                <span className="categoryName">New laptop</span>
+                <span className="categoryAmounts">SAR 3,400 of SAR 5,000</span>
+              </div>
+              <div className="categoryBar goalBar"><div className="categoryBarFill" style={{ width: "68%" }} /></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="siteFooter" id="about">
+        <div>
+          <h2>About FinanceFlow</h2>
+          <p>A university team project built with React, Node.js and MongoDB.</p>
         </div>
-      </section>
-
-      <section className="featuresSection" id="features">
-        <h2>How We Help You</h2>
-        <p className="sectionIntro">
-          Everything you need to organize spending, plan smarter, and stay
-          focused on your goals.
-        </p>
-
-        <div className="features">
-          <div className="feature">
-            <div className="featureIcon">📊</div>
-            <h3>Track Every Penny</h3>
-            <p>
-              Easily categorize and monitor your spending in real time so you
-              always know where your money goes.
-            </p>
-          </div>
-
-          <div className="feature">
-            <div className="featureIcon">🎯</div>
-            <h3>Create Realistic Budgets</h3>
-            <p>
-              Set practical spending limits and receive reminders to stay
-              aligned with your financial plans.
-            </p>
-          </div>
-
-          <div className="feature">
-            <div className="featureIcon">💡</div>
-            <h3>Achieve Your Goals</h3>
-            <p>
-              Define saving targets and clearly see your progress as you move
-              closer to your goals.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <footer className="contacts" id="contact">
-        <h2>Contact Us</h2>
-        <p>Email: support@financeflow.com</p>
-        <p>Phone: +966 55 555 5555</p>
+        <a href="https://github.com/ShahadAlmatrudi/finance-flow">View the code on GitHub</a>
       </footer>
     </div>
   );

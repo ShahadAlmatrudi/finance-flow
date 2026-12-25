@@ -20,16 +20,26 @@ const adminRoutes = require("./routes/adminRoutes");
 
 dotenv.config();
 
+if (!process.env.JWT_SECRET || !process.env.MONGO_URI) {
+  console.error("JWT_SECRET and MONGO_URI must be set. See .env.example");
+  process.exit(1);
+}
+
 const app = express();
 
-app.use(
-  cors({
-    origin: true,
-    credentials: true,
-  })
-);
+// Render sits in front of the app, so the real client IP is one proxy away.
+app.set("trust proxy", 1);
+app.disable("x-powered-by");
 
-app.use(express.json());
+const allowedOrigins = (
+  process.env.CORS_ORIGINS ||
+  "http://localhost:5173,https://finance-flow-five-wine.vercel.app"
+)
+  .split(",")
+  .map((origin) => origin.trim());
+
+app.use(cors({ origin: allowedOrigins }));
+app.use(express.json({ limit: "100kb" }));
 
 // Routes
 app.use("/api/auth", authRoutes);

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import AdminSidebar from "../components/AdminSidebar";
-import "../styles/admin.css";
 
 const INIT_CATS = [
   { id: "CAT-001", name: "Groceries", type: "Expense", count: 125 },
@@ -12,57 +11,57 @@ const INIT_CATS = [
 ];
 
 const inputStyle = {
-  border: "1px solid #e2e8f0",
-  borderRadius: 6,
+  border: "1px solid var(--line)",
+  borderRadius: 8,
   padding: "6px 10px",
   fontSize: 13,
-  outline: "none",
+  color: "var(--ink)",
 };
 
 const thStyle = {
   textAlign: "left",
   padding: "12px 16px",
-  fontSize: 12,
-  color: "#718096",
-  borderBottom: "1px solid #e8ecf0",
-  background: "#f7fafc",
+  fontSize: 13,
+  color: "var(--muted)",
+  borderBottom: "1px solid var(--line)",
+  background: "var(--tint)",
 };
 
 const tdStyle = {
   padding: "13px 16px",
   fontSize: 13,
-  borderBottom: "1px solid #f1f5f9",
-  color: "#2d3748",
+  borderBottom: "1px solid var(--line)",
+  color: "var(--ink)",
 };
 
 const BTN = {
   primary: {
-    background: "#3d3de4",
-    color: "#fff",
+    background: "var(--blue)",
+    color: "white",
     border: "none",
     padding: "6px 12px",
-    borderRadius: 6,
-    fontSize: 12,
+    borderRadius: 8,
+    fontSize: 13,
     cursor: "pointer",
     fontWeight: 500,
   },
   danger: {
-    background: "#fff5f5",
-    color: "#c53030",
+    background: "var(--coral-soft)",
+    color: "var(--coral-ink)",
     border: "none",
     padding: "6px 12px",
-    borderRadius: 6,
-    fontSize: 12,
+    borderRadius: 8,
+    fontSize: 13,
     cursor: "pointer",
     fontWeight: 500,
   },
   edit: {
-    background: "#ebf8ff",
-    color: "#2b6cb0",
+    background: "var(--sky-soft)",
+    color: "var(--blue-ink)",
     border: "none",
     padding: "6px 12px",
-    borderRadius: 6,
-    fontSize: 12,
+    borderRadius: 8,
+    fontSize: 13,
     cursor: "pointer",
     fontWeight: 500,
   },
@@ -70,10 +69,10 @@ const BTN = {
 
 function Badge({ type }) {
   const map = {
-    Income: { bg: "#f0fff4", color: "#276749" },
-    Expense: { bg: "#fff5f5", color: "#9b2c2c" },
+    Income: { bg: "var(--mint-soft)", color: "var(--mint-ink)" },
+    Expense: { bg: "var(--coral-soft)", color: "var(--coral-ink)" },
   };
-  const s = map[type] || { bg: "#f7fafc", color: "#4a5568" };
+  const s = map[type] || { bg: "var(--tint)", color: "var(--ink)" };
 
   return (
     <span
@@ -81,7 +80,7 @@ function Badge({ type }) {
         display: "inline-block",
         padding: "3px 10px",
         borderRadius: 20,
-        fontSize: 11,
+        fontSize: 13,
         fontWeight: 500,
         background: s.bg,
         color: s.color,
@@ -105,10 +104,10 @@ function Modal({ title, onClose, children }) {
         zIndex: 999,
       }}
     >
-      <div style={{ background: "#fff", padding: 24, borderRadius: 12, width: 340, border: "1px solid #e8ecf0" }}>
+      <div style={{ background: "var(--surface)", padding: 24, borderRadius: 12, width: 340, border: "1px solid var(--line)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
           <h3 style={{ fontSize: 15, fontWeight: 600 }}>{title}</h3>
-          <button onClick={onClose} style={{ background: "none", border: "none", fontSize: 18, cursor: "pointer", color: "#718096" }}>
+          <button onClick={onClose} style={{ background: "none", border: "none", fontSize: 18, cursor: "pointer", color: "var(--muted)" }}>
             ×
           </button>
         </div>
@@ -164,31 +163,20 @@ export default function AdminCategories() {
   const filtered = cats.filter((c) => c.name.toLowerCase().includes(search.toLowerCase()));
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh", background: "#f4f6f9" }}>
+    <div className="admin-layout">
       <AdminSidebar />
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "auto" }}>
-        <div
-          style={{
-            background: "#fff",
-            borderBottom: "1px solid #e8ecf0",
-            padding: "0 24px",
-            height: 56,
-            display: "flex",
-            alignItems: "center",
-          }}
-        >
-          <span style={{ fontSize: 16, fontWeight: 600 }}>Category Management</span>
-        </div>
+      <div className="admin-main" role="main">
+        <h1 className="admin-page-title">Category Management</h1>
 
-        <div style={{ padding: 24 }}>
-          <div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e8ecf0", overflow: "hidden" }}>
+        <div className="admin-content">
+          <div style={{ background: "var(--surface)", borderRadius: 12, border: "1px solid var(--line)", overflow: "hidden" }}>
             <div
               style={{
                 padding: "14px 16px",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                borderBottom: "1px solid #e8ecf0",
+                borderBottom: "1px solid var(--line)",
                 flexWrap: "wrap",
                 gap: 8,
               }}
@@ -206,11 +194,11 @@ export default function AdminCategories() {
                   setFormError("");
                 }}
               >
-                + Add New Category
+                Add category
               </button>
             </div>
 
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <div className="admin-table-wrap"><table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr>
                   {["Category ID", "Category Name", "Type", "Associated Transactions", "Actions"].map((h) => (
@@ -249,24 +237,24 @@ export default function AdminCategories() {
                 ))}
                 {filtered.length === 0 && (
                   <tr>
-                    <td colSpan={5} style={{ ...tdStyle, textAlign: "center", color: "#a0aec0" }}>
+                    <td colSpan={5} style={{ ...tdStyle, textAlign: "center", color: "var(--muted)" }}>
                       No categories found
                     </td>
                   </tr>
                 )}
               </tbody>
-            </table>
+            </table></div>
 
             {showAdd && (
               <Modal title="Add Category" onClose={() => setShowAdd(false)}>
-                <label style={{ fontSize: 12, color: "#718096", display: "block", marginBottom: 4 }}>Category Name</label>
+                <label style={{ fontSize: 13, color: "var(--muted)", display: "block", marginBottom: 4 }}>Category Name</label>
                 <input
                   style={{ ...inputStyle, width: "100%", marginBottom: 10 }}
                   placeholder="e.g. Entertainment"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                 />
-                <label style={{ fontSize: 12, color: "#718096", display: "block", marginBottom: 4 }}>Type</label>
+                <label style={{ fontSize: 13, color: "var(--muted)", display: "block", marginBottom: 4 }}>Type</label>
                 <select
                   style={{ ...inputStyle, width: "100%", marginBottom: 14 }}
                   value={form.type}
@@ -275,7 +263,7 @@ export default function AdminCategories() {
                   <option>Expense</option>
                   <option>Income</option>
                 </select>
-                {formError && <div style={{ color: "#e53e3e", fontSize: 12, marginBottom: 10 }}>{formError}</div>}
+                {formError && <div style={{ color: "var(--coral-ink)", fontSize: 13, marginBottom: 10 }}>{formError}</div>}
                 <div style={{ display: "flex", gap: 8 }}>
                   <button style={BTN.primary} onClick={addCat}>
                     Add
@@ -289,13 +277,13 @@ export default function AdminCategories() {
 
             {editCat && (
               <Modal title="Edit Category" onClose={() => setEditCat(null)}>
-                <label style={{ fontSize: 12, color: "#718096", display: "block", marginBottom: 4 }}>Category Name</label>
+                <label style={{ fontSize: 13, color: "var(--muted)", display: "block", marginBottom: 4 }}>Category Name</label>
                 <input
                   style={{ ...inputStyle, width: "100%", marginBottom: 10 }}
                   value={editCat.name}
                   onChange={(e) => setEditCat({ ...editCat, name: e.target.value })}
                 />
-                <label style={{ fontSize: 12, color: "#718096", display: "block", marginBottom: 4 }}>Type</label>
+                <label style={{ fontSize: 13, color: "var(--muted)", display: "block", marginBottom: 4 }}>Type</label>
                 <select
                   style={{ ...inputStyle, width: "100%", marginBottom: 14 }}
                   value={editCat.type}
@@ -304,7 +292,7 @@ export default function AdminCategories() {
                   <option>Expense</option>
                   <option>Income</option>
                 </select>
-                {formError && <div style={{ color: "#e53e3e", fontSize: 12, marginBottom: 10 }}>{formError}</div>}
+                {formError && <div style={{ color: "var(--coral-ink)", fontSize: 13, marginBottom: 10 }}>{formError}</div>}
                 <div style={{ display: "flex", gap: 8 }}>
                   <button style={BTN.primary} onClick={saveEdit}>
                     Save

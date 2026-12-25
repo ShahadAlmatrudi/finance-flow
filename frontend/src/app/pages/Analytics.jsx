@@ -1,14 +1,13 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { getAppData } from "../utils/storage";
 import { apiFetch } from "../utils/api";
-import logo from "../assets/financeflow-logo.png";
+import { formatMoney } from "../utils/format";
+import AppSidebar from "../components/AppSidebar";
 
 export default function Analytics() {
   const navigate = useNavigate();
 
-  const [sidebarUserName, setSidebarUserName] = useState("User");
-  const [sidebarAvatar, setSidebarAvatar] = useState("U");
 
   const [totalSpending, setTotalSpending] = useState(0);
   const [topCategory, setTopCategory] = useState(null);
@@ -20,8 +19,6 @@ export default function Analytics() {
   const [insightsList, setInsightsList] = useState([]);
   const [snapshotList, setSnapshotList] = useState([]);
 
-  const formatMoney = (amount) => `$${Number(amount || 0).toLocaleString()}`;
-
   useEffect(() => {
     const appData = getAppData();
 
@@ -30,20 +27,14 @@ export default function Analytics() {
       return;
     }
 
-    const fullName = appData.user?.fullname || "User";
-    const initials = fullName
-      .split(" ")
-      .map((part) => part[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase();
-
-    setSidebarUserName(fullName);
-    setSidebarAvatar(initials || "U");
 
     const loadAnalytics = async () => {
       try {
-        const data = await apiFetch("/api/analytics/summary");
+        const [data, cards, { balance: cash }] = await Promise.all([
+          apiFetch("/api/analytics/summary"),
+          apiFetch("/api/cards"),
+          apiFetch("/api/cash"),
+        ]);
 
         setTotalSpending(data.totalSpending || 0);
         setTopCategory(data.topCategory || null);
@@ -54,8 +45,6 @@ export default function Analytics() {
         setInsightsList(data.insights || []);
 
         const profile = appData.profile || {};
-        const cards = appData.cards || [];
-        const cash = Number(appData.cash || 0);
 
         setSnapshotList([
           { label: "Cash Balance", value: formatMoney(cash) },
@@ -152,13 +141,6 @@ export default function Analytics() {
     loadAnalytics();
   }, [navigate]);
 
-  const handleLogout = () => {
-    if (window.confirm("Are you sure you want to log out?")) {
-      localStorage.removeItem("financeFlowData");
-      navigate("/signup");
-    }
-  };
-
   const getCategoryStatus = (percent) => {
     if (percent >= 90) return "Critical";
     if (percent >= 75) return "Warning";
@@ -183,55 +165,7 @@ export default function Analytics() {
   return (
     <div className="appPageBody">
       <div className="appLayout">
-        <aside className="sidebar">
-          <div className="sidebarBrand">
-            <Link to="/dashboard" className="sidebarLogo">
-              <img src={logo} alt="FinanceFlow" className="sidebarLogoImg" />
-              <span>FinanceFlow</span>
-            </Link>
-          </div>
-
-          <nav className="sidebarNav">
-            <Link to="/dashboard" className="navItem">
-              Dashboard
-            </Link>
-            <Link to="/transactions" className="navItem">
-              Transactions
-            </Link>
-            <Link to="/budget" className="navItem">
-              Budget
-            </Link>
-            <Link to="/analytics" className="navItem active">
-              Analytics
-            </Link>
-            <Link to="/cards" className="navItem">
-              Cards
-            </Link>
-            <Link to="/notifications" className="navItem">
-              Notifications
-            </Link>
-            <Link to="/plans" className="navItem">
-              Plans
-            </Link>
-            <Link to="/profile-view" className="navItem">
-              Account Settings
-            </Link>
-          </nav>
-
-          <div className="sidebarUser">
-            <div className="sidebarAvatar">{sidebarAvatar}</div>
-            <div className="sidebarUserText">
-              <p className="sidebarUserName">{sidebarUserName}</p>
-              <button
-                className="sidebarLogoutBtn"
-                type="button"
-                onClick={handleLogout}
-              >
-                Logout
-              </button>
-            </div>
-          </div>
-        </aside>
+        <AppSidebar />
 
         <main className="mainContent">
           <header className="topBar">
@@ -264,7 +198,7 @@ export default function Analytics() {
                 {topCategory ? topCategory.name : "None"}
               </h2>
               <p className="analyticsStatNote">
-                {topCategory ? `${formatMoney(topCategory.spent)} used` : "$0 used"}
+                {topCategory ? `${formatMoney(topCategory.spent)} used` : "Nothing spent yet"}
               </p>
             </article>
 

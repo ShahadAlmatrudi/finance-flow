@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import SortIcon from "../components/SortIcon";
 import AdminSidebar from "../components/AdminSidebar";
 import AdminToast from "../components/AdminToast";
 import { defaultUsers, defaultActions } from "../data/adminData";
-import "../styles/admin.css";
 
 function AdminUsers() {
   const [users, setUsers] = useState(
@@ -291,7 +291,7 @@ function AdminUsers() {
             />
 
             <button className="admin-primary-btn" onClick={openAddModal}>
-              + Add User
+              Add user
             </button>
           </div>
         </div>
@@ -323,43 +323,19 @@ function AdminUsers() {
                 <tr>
                   <th onClick={() => handleSort("name")} className="sortable">
                     Name
-                    <span className="sort-indicator">
-                      {sortConfig.key === "name"
-                        ? sortConfig.direction === "asc"
-                          ? " ↑"
-                          : " ↓"
-                        : ""}
-                    </span>
+                    <SortIcon active={sortConfig.key === "name"} direction={sortConfig.direction} />
                   </th>
                   <th onClick={() => handleSort("email")} className="sortable">
                     Email
-                    <span className="sort-indicator">
-                      {sortConfig.key === "email"
-                        ? sortConfig.direction === "asc"
-                          ? " ↑"
-                          : " ↓"
-                        : ""}
-                    </span>
+                    <SortIcon active={sortConfig.key === "email"} direction={sortConfig.direction} />
                   </th>
                   <th onClick={() => handleSort("status")} className="sortable">
                     Status
-                    <span className="sort-indicator">
-                      {sortConfig.key === "status"
-                        ? sortConfig.direction === "asc"
-                          ? " ↑"
-                          : " ↓"
-                        : ""}
-                    </span>
+                    <SortIcon active={sortConfig.key === "status"} direction={sortConfig.direction} />
                   </th>
                   <th onClick={() => handleSort("role")} className="sortable">
                     Role
-                    <span className="sort-indicator">
-                      {sortConfig.key === "role"
-                        ? sortConfig.direction === "asc"
-                          ? " ↑"
-                          : " ↓"
-                        : ""}
-                    </span>
+                    <SortIcon active={sortConfig.key === "role"} direction={sortConfig.direction} />
                   </th>
                   <th>Actions</th>
                 </tr>
@@ -423,7 +399,6 @@ function AdminUsers() {
                   <tr>
                     <td colSpan="5">
                       <div className="admin-empty-state">
-                        <div className="admin-empty-icon">⌕</div>
                         <h3>No users found</h3>
                         <p>Try changing your search or filters.</p>
                       </div>

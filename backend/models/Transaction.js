@@ -2,24 +2,14 @@ const mongoose = require("mongoose");
 
 const transactionSchema = new mongoose.Schema(
   {
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-    },
-    amount: {
-      type: Number,
-      required: true,
-    },
-    type: {
-      type: String, // income or expense
-      required: true,
-    },
-    category: {
-      type: String,
-    },
-    note: {
-      type: String,
-    },
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
+    source: { type: String, enum: ["card", "cash"], required: true },
+    cardId: { type: mongoose.Schema.Types.ObjectId, ref: "Card", default: null },
+    type: { type: String, enum: ["income", "expense"], required: true },
+    amount: { type: Number, required: true, min: 0 },
+    category: { type: String },
+    description: { type: String },
+    date: { type: Date, default: Date.now },
   },
   { timestamps: true }
 );
