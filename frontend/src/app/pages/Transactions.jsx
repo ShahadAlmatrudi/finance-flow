@@ -118,7 +118,7 @@ export default function Transactions() {
 
         <section className="dashboardPanel">
           <div className="panelHeader">
-            <h2>{matches.length} transactions</h2>
+            <h2>{matches.length} {matches.length === 1 ? "transaction" : "transactions"}</h2>
             <span className="panelNote">
               {formatMoney(sum("income"))} in, {formatMoney(sum("expense"))} out
             </span>
