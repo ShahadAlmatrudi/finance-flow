@@ -77,7 +77,13 @@ export default function ImportCsv({ cards, categories, account, onAccountChange,
         </button>
       </p>
 
-      <AccountSelect id="import-account" cards={cards} account={account} onChange={onAccountChange} />
+      <AccountSelect
+        id="import-account"
+        label="Which account is this statement for?"
+        cards={cards}
+        account={account}
+        onChange={onAccountChange}
+      />
 
       <div className="inputGroup">
         <label htmlFor="csv-file">CSV file</label>

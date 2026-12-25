@@ -3,6 +3,8 @@ import { apiFetch } from "../utils/api";
 import { today } from "../utils/format";
 import AccountSelect from "./AccountSelect";
 
+const INCOME_CATEGORIES = ["Salary", "Allowance", "Freelance", "Gift", "Refund"];
+
 export default function AddTransaction({ cards, categories, account, onAccountChange, onSaved }) {
   const [form, setForm] = useState({
     type: "expense",
@@ -13,6 +15,9 @@ export default function AddTransaction({ cards, categories, account, onAccountCh
   });
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+
+  const isExpense = form.type === "expense";
+  const categoryNames = isExpense ? categories.map(({ name }) => name) : INCOME_CATEGORIES;
 
   const update = (event) => setForm({ ...form, [event.target.name]: event.target.value });
 
@@ -82,7 +87,7 @@ export default function AddTransaction({ cards, categories, account, onAccountCh
             id="description"
             name="description"
             maxLength={120}
-            placeholder="Groceries"
+            placeholder={isExpense ? "Groceries" : "December salary"}
             value={form.description}
             onChange={update}
           />
@@ -99,17 +104,23 @@ export default function AddTransaction({ cards, categories, account, onAccountCh
             onChange={update}
           />
           <datalist id="category-names">
-            {categories.map(({ name }) => <option key={name} value={name} />)}
+            {categoryNames.map((name) => <option key={name} value={name} />)}
           </datalist>
         </div>
       </div>
 
-      <AccountSelect id="add-account" cards={cards} account={account} onChange={onAccountChange} />
+      <AccountSelect
+        id="add-account"
+        label={isExpense ? "Paid with" : "Received in"}
+        cards={cards}
+        account={account}
+        onChange={onAccountChange}
+      />
 
       <p className="errorMsg" role="alert">{error}</p>
       <div className="settingsActionRow">
         <button type="submit" className="primaryBtn" disabled={saving}>
-          {saving ? "Adding..." : form.type === "expense" ? "Add expense" : "Add income"}
+          {saving ? "Adding..." : isExpense ? "Add expense" : "Add income"}
         </button>
       </div>
     </form>

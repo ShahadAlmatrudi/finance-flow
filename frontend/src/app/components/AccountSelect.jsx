@@ -1,10 +1,11 @@
+import { Link } from "react-router-dom";
 import { formatMoney } from "../utils/format";
 
 // account: { source: "cash", cardId: null } or { source: "card", cardId }
-export default function AccountSelect({ id, cards, account, onChange }) {
+export default function AccountSelect({ id, label, cards, account, onChange }) {
   return (
     <div className="inputGroup">
-      <label htmlFor={id}>Paid with</label>
+      <label htmlFor={id}>{label}</label>
       <select
         id={id}
         value={account.source === "cash" ? "cash" : account.cardId}
@@ -23,6 +24,11 @@ export default function AccountSelect({ id, cards, account, onChange }) {
         ))}
         <option value="cash">Cash</option>
       </select>
+      {cards.length === 0 && (
+        <p className="fieldHint">
+          To use a card, <Link to="/cards" className="textLink">add one first</Link>.
+        </p>
+      )}
     </div>
   );
 }
