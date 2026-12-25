@@ -34,7 +34,7 @@ app.disable("x-powered-by");
 
 const allowedOrigins = (
   process.env.CORS_ORIGINS ||
-  "http://localhost:5173,https://finance-flow-five-wine.vercel.app"
+  "http://localhost:5173,https://finance-flow-dusky-eta.vercel.app"
 )
   .split(",")
   .map((origin) => origin.trim());

@@ -2,6 +2,10 @@
 
 A web app that shows where your money goes: budgets, transactions and saving goals in one place.
 
+**Live site:** https://finance-flow-dusky-eta.vercel.app
+
+The free server sleeps when nobody visits, so the first login can take about a minute.
+
 ## Features
 
 - Add income and expenses by hand, or import a bank statement as CSV (Arabic and English headers)
