@@ -51,3 +51,15 @@ export function adminLogin(credentials) {
     body: JSON.stringify(credentials),
   });
 }
+
+export async function adminFetch(path, options = {}) {
+  try {
+    return await request(`/api/admin${path}`, options, localStorage.getItem("adminToken"));
+  } catch (error) {
+    if (error.status === 401) {
+      localStorage.removeItem("adminToken");
+      window.location.assign("/admin/login");
+    }
+    throw error;
+  }
+}

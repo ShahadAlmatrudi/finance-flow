@@ -1,159 +1,181 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { getAppData, saveAppData } from "../utils/storage";
+import { getAppData } from "../utils/storage";
 import { apiFetch } from "../utils/api";
 import { formatDate, formatMoney } from "../utils/format";
 import AppSidebar from "../components/AppSidebar";
+
+function PlanCard({ plan, onChange, onEdit, onDelete }) {
+  const [amount, setAmount] = useState("");
+  const [error, setError] = useState("");
+
+  const percent = Math.min(Math.round((plan.savedAmount / plan.targetAmount) * 100), 100);
+
+  const updateSavings = async (sign) => {
+    const value = Number(amount);
+    if (!(value > 0)) {
+      setError("Enter an amount greater than 0.");
+      return;
+    }
+
+    try {
+      const data = await apiFetch(`/api/plans/${plan._id}/savings`, {
+        method: "POST",
+        body: JSON.stringify({ amount: sign * value }),
+      });
+      onChange(data.plan);
+      setAmount("");
+      setError("");
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  return (
+    <section className="dashboardPanel">
+      <div className="panelHeader">
+        <h2>{plan.goalName}</h2>
+        <span className="panelNote">{plan.goalType}</span>
+      </div>
+
+      <div className="goalBox">
+        <div className="categoryTopRow">
+          <strong className="goalSaved">{formatMoney(plan.savedAmount)}</strong>
+          <span>of {formatMoney(plan.targetAmount)}</span>
+        </div>
+        <div className="categoryBar goalProgress">
+          <div className="categoryBarFill" style={{ width: `${percent}%` }} />
+        </div>
+        <p className="goalMeta">
+          {percent}% saved. {formatMoney(plan.monthlySaving)} a month until{" "}
+          {formatDate(plan.targetDate)}, in {plan.savingAccount}.
+        </p>
+      </div>
+
+      <form
+        className="cashUpdateForm"
+        onSubmit={(event) => {
+          event.preventDefault();
+          updateSavings(1);
+        }}
+      >
+        <div className="cashUpdateRow">
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            aria-label={`Amount for ${plan.goalName}`}
+            placeholder="Amount"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+          />
+          <button type="submit" className="primaryBtn smallBtn">Add savings</button>
+          <button type="button" className="secondaryBtn smallBtn" onClick={() => updateSavings(-1)}>
+            Take out
+          </button>
+        </div>
+        <small className="errorMsg" role="alert">{error}</small>
+      </form>
+
+      <div className="actionRow planActions">
+        <button type="button" className="secondaryBtn smallBtn" onClick={() => onEdit(plan)}>
+          Edit plan
+        </button>
+        <button type="button" className="dangerGhostBtn smallBtn" onClick={() => onDelete(plan)}>
+          Delete plan
+        </button>
+      </div>
+    </section>
+  );
+}
 
 export default function Plans() {
   const navigate = useNavigate();
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    const loadPlans = async () => {
-      try {
-        const data = await apiFetch("/api/plans");
-        if (data.plans && data.plans.length > 0) {
-          setPlans(data.plans);
-        } else {
-          const local = getAppData().plan;
-          setPlans(local ? [local] : []);
-        }
-      } catch (err) {
-        console.error("Could not load plans from server:", err.message);
-        const local = getAppData().plan;
-        setPlans(local ? [local] : []);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadPlans();
-  }, []);
-
-  const handleDeletePlan = async (planId) => {
-    if (!window.confirm("Are you sure you want to delete this plan?")) return;
-
-    try {
-      if (planId) {
-        await apiFetch(`/api/plans/${planId}`, { method: "DELETE" });
-      }
-    } catch (err) {
-      console.error("Could not delete plan from server:", err.message);
+    if (!getAppData().user) {
+      navigate("/login");
+      return;
     }
 
-    setPlans((prev) => prev.filter((p) => p._id !== planId));
+    apiFetch("/api/plans")
+      .then((data) => setPlans(data.plans))
+      .catch((err) => setError(`Could not load your plans. ${err.message}`))
+      .finally(() => setLoading(false));
+  }, [navigate]);
 
-    if (plans.length <= 1) {
-      const data = getAppData();
-      data.plan = null;
-      saveAppData(data);
+  const openForm = (plan) => {
+    if (plan) {
+      sessionStorage.setItem("editingPlan", JSON.stringify(plan));
+      sessionStorage.setItem("editingPlanId", plan._id);
+    } else {
+      sessionStorage.removeItem("editingPlan");
+      sessionStorage.removeItem("editingPlanId");
     }
-  };
-
-  const handleEditPlan = (plan) => {
-    sessionStorage.setItem("editingPlan", JSON.stringify(plan));
-    sessionStorage.setItem("editingPlanId", plan._id);
     navigate("/plan-setup");
   };
 
+  const handleDelete = async (plan) => {
+    if (!window.confirm(`Delete the plan "${plan.goalName}"?`)) return;
+
+    try {
+      await apiFetch(`/api/plans/${plan._id}`, { method: "DELETE" });
+      setPlans((current) => current.filter((item) => item._id !== plan._id));
+    } catch (err) {
+      setError(`The plan was not deleted. ${err.message}`);
+    }
+  };
+
   return (
-    <div className="appPageBody">
-      <div className="appLayout">
-        <AppSidebar />
+    <div className="appLayout">
+      <AppSidebar />
 
-        <main className="mainContent">
-          <header className="topBar">
-            <div>
-              <h1 className="pageHeading">My Plans</h1>
-              <p className="pageSubheading">View and manage your financial plans.</p>
+      <main className="mainContent">
+        <header className="topBar">
+          <div>
+            <h1 className="pageHeading">Plans</h1>
+            <p className="pageSubheading">
+              Record what you put aside. This does not change your card or cash balance.
+            </p>
+          </div>
+          <button type="button" className="primaryBtn" onClick={() => openForm(null)}>
+            Add plan
+          </button>
+        </header>
+
+        {error && <p className="pageAlert" role="alert">{error}</p>}
+
+        {plans.length === 0 ? (
+          <section className="dashboardPanel">
+            <div className="emptyPanelState">
+              {loading ? "Loading..." : "Name a goal and choose a monthly amount to start saving."}
             </div>
-            <button
-              type="button"
-              className="primaryBtn"
-              onClick={() => {
-                sessionStorage.removeItem("editingPlan");
-                sessionStorage.removeItem("editingPlanId");
-                navigate("/plan-setup");
-              }}
-            >
-              Add plan
-            </button>
-          </header>
+          </section>
+        ) : (
+          plans.map((plan) => (
+            <PlanCard
+              key={plan._id}
+              plan={plan}
+              onEdit={openForm}
+              onDelete={handleDelete}
+              onChange={(updated) =>
+                setPlans((current) =>
+                  current.map((item) => (item._id === updated._id ? updated : item))
+                )
+              }
+            />
+          ))
+        )}
 
-          {loading ? (
-            <section className="dashboardPanel">
-              <div className="emptyPanelState">Loading your plans...</div>
-            </section>
-          ) : plans.length === 0 ? (
-            <section className="dashboardPanel">
-              <div className="emptyPanelState">
-                No plans created yet.
-                <div style={{ marginTop: "16px" }}>
-                  <Link to="/plan-setup" className="primaryBtn">Create Plan</Link>
-                </div>
-              </div>
-            </section>
-          ) : (
-            plans.map((plan) => (
-              <section className="dashboardPanel" key={plan._id} style={{ marginBottom: "24px" }}>
-                <div className="panelHeader">
-                  <h2>{plan.goalName || "Unnamed Plan"}</h2>
-                  <span className="panelNote">{plan.goalType}</span>
-                </div>
-
-                <div className="goalBox" style={{ marginBottom: "24px" }}>
-                  <p className="goalMeta">Target amount: {formatMoney(plan.targetAmount)}</p>
-                  <p className="goalMeta">Target date: {formatDate(plan.targetDate)}</p>
-                  <p className="goalMeta">Monthly saving: {formatMoney(plan.monthlySaving)}</p>
-                  <p className="goalMeta">Saving account: {plan.savingAccount || "Not set"}</p>
-                  <p className="goalMeta">Auto transfer: {plan.autoTransfer ? "Enabled" : "Disabled"}</p>
-                  <p className="goalMeta">Emergency fund priority: {plan.emergencyFund ? "Enabled" : "Disabled"}</p>
-                </div>
-
-                <div className="panelHeader">
-                  <h2>Budget Categories</h2>
-                </div>
-
-                <div className="categoryList" style={{ marginBottom: "24px" }}>
-                  {!plan.categories || plan.categories.length === 0 ? (
-                    <div className="emptyPanelState">No categories in this plan.</div>
-                  ) : (
-                    plan.categories.map((category, index) => (
-                      <div className="categoryItem" key={category._id || category.name || index}>
-                        <div className="categoryTopRow">
-                          <span className="categoryName">{category.name}</span>
-                          <span className="categoryAmounts">
-                            {formatMoney(category.spent || 0)} / {formatMoney(category.limit || 0)}
-                          </span>
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-
-                <div className="actionRow" style={{ justifyContent: "flex-start", gap: "12px" }}>
-                  <button
-                    type="button"
-                    className="primaryBtn"
-                    onClick={() => handleEditPlan(plan)}
-                  >
-                    Edit Plan
-                  </button>
-                  <button
-                    type="button"
-                    className="secondaryBtn"
-                    onClick={() => handleDeletePlan(plan._id)}
-                  >
-                    Delete Plan
-                  </button>
-                </div>
-              </section>
-            ))
-          )}
-        </main>
-      </div>
+        {plans.length > 0 && (
+          <p className="pageFootnote">
+            Spending limits are on the <Link to="/budget" className="textLink">Budget</Link> page.
+          </p>
+        )}
+      </main>
     </div>
   );
 }

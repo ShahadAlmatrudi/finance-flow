@@ -12,7 +12,7 @@ export default function Dashboard() {
 
   const [cash, setCash] = useState(0);
   const [cards, setCards] = useState([]);
-  const [plan, setPlan] = useState(() => getAppData().plan || {});
+  const [plan, setPlan] = useState({});
   const [transactions, setTransactions] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -65,7 +65,7 @@ export default function Dashboard() {
         <main className="mainContent">
           <header className="topBar">
             <h1 className="pageHeading">Hi, {firstName}</h1>
-            <Link to="/transactions" className="primaryBtn">Import transactions</Link>
+            <Link to="/transactions" className="primaryBtn">Add transaction</Link>
           </header>
 
           {loadError && <p className="pageAlert" role="alert">{loadError}</p>}
@@ -110,10 +110,10 @@ export default function Dashboard() {
             </Link>
             <Link to="/plans" className="balanceItem balanceGoal">
               <span>{plan.goalName || "Saving goal"}</span>
-              <strong>{plan.targetAmount ? formatMoney(plan.targetAmount) : "Not set"}</strong>
+              <strong>{plan.targetAmount ? formatMoney(plan.savedAmount) : "Not set"}</strong>
               <small>
-                {plan.monthlySaving
-                  ? `${formatMoney(plan.monthlySaving)} a month until ${formatDate(plan.targetDate)}`
+                {plan.targetAmount
+                  ? `Saved of ${formatMoney(plan.targetAmount)}, until ${formatDate(plan.targetDate)}`
                   : "Create a plan to start saving"}
               </small>
             </Link>
@@ -128,7 +128,7 @@ export default function Dashboard() {
 
               {transactions.length === 0 ? (
                 <div className="emptyPanelState">
-                  Transactions you import will show up here.
+                  Transactions you add will show up here.
                 </div>
               ) : (
                 <div className="transactionList">

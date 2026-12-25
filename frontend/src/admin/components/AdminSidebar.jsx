@@ -42,7 +42,7 @@ export default function AdminSidebar() {
     <aside className="admin-sidebar">
       <div>
         <Brand to="/admin/dashboard" />
-        <p className="admin-sample-note">Admin panel, showing sample data</p>
+        <p className="admin-sample-note">Admin panel</p>
 
         <nav className="admin-sidebar-nav" aria-label="Admin">
           {LINKS.map(({ label, path, icon: Icon }) => (

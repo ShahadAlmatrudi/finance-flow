@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { getAppData, saveAppData } from "../utils/storage";
+import { saveUser } from "../utils/storage";
 import { apiFetch } from "../utils/api";
 import AuthLayout from "../components/AuthLayout";
 
@@ -46,8 +46,8 @@ export default function Signup() {
     if (password.trim() === "") {
       setPasswordError("Password is required.");
       isValid = false;
-    } else if (password.trim().length < 6) {
-      setPasswordError("Password must be at least 6 characters.");
+    } else if (password.length < 8) {
+      setPasswordError("Password must be at least 8 characters.");
       isValid = false;
     }
 
@@ -67,16 +67,11 @@ export default function Signup() {
         body: JSON.stringify({
           fullname: fullname.trim(),
           email: email.trim(),
-          password: password.trim(),
+          password,
         }),
       });
 
-      const data = getAppData();
-
-      data.user = { ...result.user, token: result.token };
-
-      data.isLoggedIn = true;
-      saveAppData(data);
+      saveUser({ ...result.user, token: result.token });
 
       navigate("/onboarding");
     } catch (error) {

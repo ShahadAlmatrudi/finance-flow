@@ -1,4 +1,6 @@
+const bcrypt = require("bcryptjs");
 const User = require("../models/User");
+const { generateToken } = require("./authController");
 
 const PROFILE_FIELDS = [
   "age", "country", "occupation", "salaryRange", "incomeFrequency",
@@ -56,19 +58,46 @@ exports.updateProfile = async (req, res) => {
 
 exports.updateSettings = async (req, res) => {
   try {
-    const settings = {};
-    if (req.body.notifications !== undefined) settings.notifications = Boolean(req.body.notifications);
-    if (req.body.currency !== undefined) settings.currency = String(req.body.currency);
+    const changes = {};
+    ["budgetAlerts", "goalReminders"].forEach((field) => {
+      if (req.body[field] !== undefined) changes[`settings.${field}`] = Boolean(req.body[field]);
+    });
 
-    const user = await User.findByIdAndUpdate(
-      req.user._id,
-      { settings },
-      { new: true, runValidators: true }
-    ).select("-password");
+    const user = await User.findByIdAndUpdate(req.user._id, { $set: changes }, { new: true }).select(
+      "-password"
+    );
 
     res.status(200).json({ message: "Settings updated successfully.", user });
   } catch (error) {
     console.error("updateSettings:", error.message);
     res.status(500).json({ message: "Failed to update settings." });
+  }
+};
+
+exports.changePassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    if (typeof currentPassword !== "string" || typeof newPassword !== "string") {
+      return res.status(400).json({ message: "Enter your current and new password." });
+    }
+    if (newPassword.length < 8) {
+      return res.status(400).json({ message: "Use at least 8 characters for the new password." });
+    }
+
+    const user = await User.findById(req.user._id);
+    if (!(await bcrypt.compare(currentPassword, user.password))) {
+      return res.status(400).json({ message: "The current password is not correct." });
+    }
+
+    user.password = await bcrypt.hash(newPassword, 10);
+    user.passwordChangedAt = new Date();
+    await user.save();
+
+    // Other devices are logged out; this one continues with a new token.
+    res.status(200).json({ message: "Password changed.", token: generateToken(user._id) });
+  } catch (error) {
+    console.error("changePassword:", error.message);
+    res.status(500).json({ message: "Failed to change password." });
   }
 };

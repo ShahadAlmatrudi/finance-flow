@@ -32,7 +32,7 @@ exports.saveQuestionnaire = async (req, res) => {
 
     res.status(201).json({ message: "Questionnaire saved.", questionnaire });
   } catch (error) {
-    res.status(500).json({ message: "Failed to save questionnaire.", error: error.message });
+    res.status(500).json({ message: "Failed to save questionnaire." });
   }
 };
 
@@ -47,6 +47,6 @@ exports.getQuestionnaire = async (req, res) => {
 
     res.status(200).json({ questionnaire });
   } catch (error) {
-    res.status(500).json({ message: "Failed to get questionnaire.", error: error.message });
+    res.status(500).json({ message: "Failed to get questionnaire." });
   }
 };

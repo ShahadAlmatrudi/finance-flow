@@ -33,23 +33,12 @@ body.dark .admin-primary-btn:hover { background: #2f66dc; }
 .admin-main { width: 100%; max-width: 1240px; padding: 36px clamp(20px, 3.5vw, 48px) 64px; }
 .admin-page-title { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; }
 .admin-page-subtitle { max-width: 62ch; margin-top: 6px; color: var(--muted); }
-.admin-content { padding-top: 26px; }
-.admin-content input,
-.admin-content select { min-height: 42px; background: var(--surface); color: var(--ink); }
-.report-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
 
-.admin-topbar,
-.admin-users-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 26px; }
+.admin-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 26px; }
 .admin-users-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
-.admin-search-input,
-.admin-form-group input,
-.admin-form-group select { min-height: 46px; padding: 10px 14px; background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: var(--radius-field); }
+.admin-search-input { min-height: 46px; padding: 10px 14px; background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: var(--radius-field); }
 .admin-search-input { width: 250px; max-width: 100%; }
-.admin-form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
-.admin-form-group label { font-size: 14px; font-weight: 600; }
-.admin-form-group .input-error { border-color: var(--coral); }
-.admin-field-error { color: var(--coral-ink); font-size: 14px; }
 
 .admin-primary-btn,
 .admin-secondary-btn { padding: 11px 20px; border: 1.5px solid transparent; border-radius: var(--leaf); font-weight: 600; }
@@ -65,19 +54,14 @@ body.dark .admin-primary-btn:hover { background: #2f66dc; }
 .admin-stat-card { padding: 22px 24px; }
 .admin-stat-title { color: var(--muted); font-weight: 500; }
 .admin-stat-value { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; }
-.admin-stat-trend { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
-.trend-up { color: var(--mint-ink); }
-.trend-down { color: var(--coral-ink); }
 
 .admin-dashboard-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 20px; align-items: start; }
 .admin-panel { padding: 24px; background: var(--surface); border-radius: var(--radius); }
 .admin-panel-header { margin-bottom: 18px; }
 .admin-panel h2 { font-size: 18px; }
-.admin-real-chart-wrap { height: 300px; }
 .admin-action-list { list-style: none; }
 .admin-action-item { padding: 12px 0; border-top: 1.5px solid var(--line); }
 .admin-action-item:first-child { padding-top: 0; border-top: 0; }
-.admin-action-dot { display: none; }
 .admin-action-item strong { font-weight: 600; }
 .admin-action-time,
 .admin-empty { color: var(--muted); font-size: 14px; }
@@ -86,8 +70,6 @@ body.dark .admin-primary-btn:hover { background: #2f66dc; }
 .filter-btn { padding: 8px 16px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px 3px 12px 3px; font-weight: 600; }
 .filter-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
 
-.admin-table-topbar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-.admin-user-count { color: var(--muted); font-size: 14px; }
 .admin-table-wrap { overflow-x: auto; }
 .admin-table-wrap table { min-width: 720px; }
 .admin-table { width: 100%; border-collapse: collapse; }
@@ -100,27 +82,12 @@ body.dark .admin-primary-btn:hover { background: #2f66dc; }
 .avatar { display: grid; place-items: center; width: 36px; height: 36px; background: var(--sun); color: #14274b; border-radius: 12px 3px 12px 3px; font-weight: 700; }
 .admin-actions { display: flex; gap: 8px; }
 
-.admin-badge,
-.admin-role-badge { display: inline-block; padding: 4px 12px; border-radius: 10px 3px 10px 3px; font-size: 14px; font-weight: 600; }
+.admin-badge { display: inline-block; padding: 4px 12px; border-radius: 10px 3px 10px 3px; font-size: 14px; font-weight: 600; }
 .badge-active { background: var(--mint-soft); color: var(--mint-ink); }
-.badge-pending { background: var(--sun-soft); color: var(--sun-ink); }
 .badge-suspended { background: var(--coral-soft); color: var(--coral-ink); }
-.role-admin { background: var(--sky-soft); color: var(--blue-ink); }
-.role-user { background: var(--tint); color: var(--muted); }
 .admin-empty-state { padding: 32px; text-align: center; color: var(--muted); }
 
-.admin-modal-overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgb(10 22 48 / 0.55); }
-.admin-modal { width: 100%; max-width: 440px; max-height: 90vh; padding: 26px; overflow-y: auto; background: var(--surface); border-radius: 32px 6px 32px 6px; }
-.admin-modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
-.admin-close-btn { padding: 0 8px; background: none; border: 0; font-size: 26px; line-height: 1; }
-.admin-form-actions { display: flex; gap: 10px; margin-top: 20px; }
-
-.admin-toast { position: fixed; top: 20px; right: 20px; z-index: 60; padding: 14px 20px; border-radius: var(--leaf); font-weight: 600; }
-.admin-toast.success { background: var(--mint-soft); color: var(--mint-ink); }
-.admin-toast.error { background: var(--coral-soft); color: var(--coral-ink); }
-
 @media (max-width: 1000px) {
-  .report-grid,
   .admin-dashboard-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -134,3 +101,9 @@ body.dark .admin-primary-btn:hover { background: #2f66dc; }
   .admin-stats-grid { grid-template-columns: 1fr; }
   .admin-main { padding-top: 26px; }
 }
+
+.admin-stat-note { color: var(--muted); font-size: 14px; }
+.sort-btn { display: inline-flex; align-items: center; gap: 4px; padding: 0; background: none; border: 0; color: inherit; font-weight: inherit; white-space: nowrap; }
+.admin-type-select { width: auto; }
+.admin-settings-panel { max-width: 620px; }
+.admin-settings-panel + .admin-settings-panel { margin-top: 20px; }

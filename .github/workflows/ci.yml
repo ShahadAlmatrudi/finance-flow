@@ -1,4 +1,4 @@
-name: CI Check
+name: CI
 
 on:
   push:
@@ -7,39 +7,27 @@ on:
 jobs:
   frontend:
     runs-on: ubuntu-latest
-
+    defaults:
+      run:
+        working-directory: frontend
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
-
-      - name: Setup Node
-        uses: actions/setup-node@v3
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 18
-
-      - name: Install frontend dependencies
-        run: |
-          cd frontend
-          npm install
-
-      - name: Build frontend
-        run: |
-          cd frontend
-          npm run build || echo "No build script yet"
+          node-version: 22
+      - run: npm install
+      - run: npm test
+      - run: npm run build
 
   backend:
     runs-on: ubuntu-latest
-
+    defaults:
+      run:
+        working-directory: backend
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
-
-      - name: Setup Node
-        uses: actions/setup-node@v3
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 18
-
-      - name: Install backend dependencies
-        run: |
-          cd backend
-          npm install
+          node-version: 22
+      - run: npm install
+      - run: find . -name "*.js" -not -path "./node_modules/*" -exec node --check {} +

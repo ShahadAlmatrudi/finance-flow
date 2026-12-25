@@ -25,3 +25,14 @@ export function getInitials(name) {
       .toUpperCase() || "U"
   );
 }
+
+// "2026-12" becomes "Dec"
+export function formatMonth(key) {
+  return new Date(`${key}-15T00:00:00Z`).toLocaleDateString("en-US", { month: "short" });
+}
+
+// Today's date on this device, as 2026-12-31
+export function today() {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}

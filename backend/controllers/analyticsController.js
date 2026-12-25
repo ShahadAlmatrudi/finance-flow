@@ -1,69 +1,83 @@
-const BudgetCategory = require("../models/BudgetCategory");
 const Plan = require("../models/Plan");
+const Transaction = require("../models/Transaction");
+const { getBudgetWithSpending } = require("../utils/budget");
+const { monthKey, monthStart, recentMonths } = require("../utils/month");
+
+const money = (value) => `SAR ${Number(value).toLocaleString("en-US")}`;
 
 // GET /api/analytics/summary
 exports.getAnalyticsSummary = async (req, res) => {
   try {
-    const categories = await BudgetCategory.find({ user: req.user._id });
-    const plans = await Plan.find({ user: req.user._id }).sort({ createdAt: -1 });
-    const latestPlan = plans[0] || null;
+    const months = recentMonths(6);
 
-    // Total spending
-    const totalSpending = categories.reduce((sum, cat) => sum + Number(cat.spent || 0), 0);
+    const [budget, plans, transactions] = await Promise.all([
+      getBudgetWithSpending(req.user._id),
+      Plan.find({ user: req.user._id }).sort({ createdAt: -1 }),
+      Transaction.find({ userId: req.user._id, date: { $gte: monthStart(months[0]) } }),
+    ]);
 
-    // Top category
-    const topCategory = categories.length
-      ? [...categories].sort((a, b) => b.spent - a.spent)[0]
-      : null;
+    const monthly = months.map((month) => ({ month, income: 0, expense: 0 }));
+    transactions.forEach((transaction) => {
+      const row = monthly.find((item) => item.month === monthKey(transaction.date));
+      if (row) row[transaction.type] += transaction.amount;
+    });
 
-    // Goal progress
-    let goalProgress = 0;
-    if (latestPlan) {
-        const target = Number(latestPlan.targetAmount || 0);
-        const saving = Number(latestPlan.monthlySaving || 0);
-        if (target > 0 && saving > 0) {
-            const createdAt = new Date(latestPlan.createdAt);
-            const now = new Date();
-            const monthsElapsed = Math.max(
-            1,
-             (now.getFullYear() - createdAt.getFullYear()) * 12 +
-                (now.getMonth() - createdAt.getMonth())
-    );
-            const amountSaved = saving * monthsElapsed;
-            goalProgress = Math.min(Math.round((amountSaved / target) * 100), 100);
-  }
-}
+    const thisMonth = monthly[monthly.length - 1];
+    const lastMonth = monthly[monthly.length - 2];
+    const plan = plans[0] || null;
+    const spentCategories = budget.categories
+      .filter((category) => category.spent > 0)
+      .sort((a, b) => b.spent - a.spent);
 
-    // Insights
     const insights = [];
 
-    if (categories.length > 0) {
-      const highest = [...categories].sort((a, b) => b.spent - a.spent)[0];
-      const lowest = [...categories].sort((a, b) => a.spent - b.spent)[0];
+    budget.categories
+      .filter((category) => category.limit > 0 && category.spent > category.limit)
+      .forEach((category) =>
+        insights.push({
+          title: `${category.name} is over budget`,
+          text: `You spent ${money(category.spent)} against a limit of ${money(category.limit)}.`,
+        })
+      );
 
-      insights.push({ title: "Highest spending area", text: `${highest.name} is your highest spending category.` });
-      insights.push({ title: "Most controlled category", text: `${lowest.name} has the lowest spending level.` });
-
-      const nearLimit = categories.find((cat) => cat.limit > 0 && cat.spent / cat.limit >= 0.8);
-      if (nearLimit) {
-        insights.push({ title: "Limit warning", text: `${nearLimit.name} is close to reaching its budget limit.` });
+    if (lastMonth.expense > 0 && thisMonth.expense > 0) {
+      const change = Math.round((thisMonth.expense / lastMonth.expense - 1) * 100);
+      if (change !== 0) {
+        insights.push({
+          title: change > 0 ? "Spending is up" : "Spending is down",
+          text: `You have spent ${Math.abs(change)}% ${change > 0 ? "more" : "less"} so far than in all of last month.`,
+        });
       }
     }
 
-    if (latestPlan?.monthlySaving) {
-      insights.push({ title: "Saving commitment", text: `You are planning to save SAR ${latestPlan.monthlySaving.toLocaleString()} every month.` });
+    if (budget.unbudgeted > 0) {
+      insights.push({
+        title: "Spending without a limit",
+        text: `${money(budget.unbudgeted)} went to categories that are not in your budget.`,
+      });
+    }
+
+    if (thisMonth.income > thisMonth.expense) {
+      insights.push({
+        title: "More in than out",
+        text: `${money(thisMonth.income - thisMonth.expense)} is left from this month's income.`,
+      });
     }
 
     res.status(200).json({
-      totalSpending,
-      topCategory: topCategory ? { name: topCategory.name, spent: topCategory.spent } : null,
-      goalProgress,
-      goalName: latestPlan?.goalName || "No goal set",
-      monthlySaving: latestPlan?.monthlySaving || 0,
-      categories,
+      ...budget,
+      monthly,
+      totalSpending: thisMonth.expense,
+      totalIncome: thisMonth.income,
+      topCategory: spentCategories[0] || null,
+      goalName: plan ? plan.goalName : null,
+      goalProgress: plan
+        ? Math.min(Math.round((plan.savedAmount / plan.targetAmount) * 100), 100)
+        : 0,
       insights: insights.slice(0, 5),
     });
   } catch (error) {
-    res.status(500).json({ message: "Failed to get analytics summary.", error: error.message });
+    console.error("getAnalyticsSummary:", error.message);
+    res.status(500).json({ message: "Failed to get analytics summary." });
   }
 };

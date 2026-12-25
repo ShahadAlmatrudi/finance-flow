@@ -15,6 +15,7 @@ const cardRoutes = require("./routes/cardRoutes");
 const cashRoutes = require("./routes/cashRoutes");
 const transactionRoutes = require("./routes/transactionRoutes");
 
+const notificationRoutes = require("./routes/notificationRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 
 
@@ -54,6 +55,7 @@ app.use("/api/cards", cardRoutes);
 app.use("/api/cash", cashRoutes);
 app.use("/api/transactions", transactionRoutes);
 
+app.use("/api/notifications", notificationRoutes);
 app.use("/api/admin", adminRoutes);
 
 // Test route

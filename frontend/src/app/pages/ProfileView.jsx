@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getAppData, saveAppData } from "../utils/storage";
+import { getAppData, saveUser } from "../utils/storage";
 import { apiFetch } from "../utils/api";
 import { getInitials } from "../utils/format";
 import AppSidebar from "../components/AppSidebar";
@@ -28,9 +28,7 @@ export default function ProfileView() {
   const [editObligationType, setEditObligationType] = useState("");
   const [editObligationAmount, setEditObligationAmount] = useState("");
 
-  const [emailNotifications, setEmailNotifications] = useState(true);
   const [budgetAlerts, setBudgetAlerts] = useState(true);
-  const [monthlySummary, setMonthlySummary] = useState(false);
 
   const [editFullnameError, setEditFullnameError] = useState("");
   const [editEmailError, setEditEmailError] = useState("");
@@ -44,66 +42,62 @@ export default function ProfileView() {
   const [editObligationTypeError, setEditObligationTypeError] = useState("");
   const [editObligationAmountError, setEditObligationAmountError] = useState("");
 
+  const [goalReminders, setGoalReminders] = useState(true);
+
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordSuccessMsg, setPasswordSuccessMsg] = useState("");
+  const [pageError, setPageError] = useState("");
+
   const [accountSuccessMsg, setAccountSuccessMsg] = useState("");
   const [financialSuccessMsg, setFinancialSuccessMsg] = useState("");
   const [preferencesSuccessMsg, setPreferencesSuccessMsg] = useState("");
 
-  const refreshSummary = () => {
-    const data = getAppData();
-    const user = data.user || {};
-    const profile = data.profile || {};
+  const showUser = (user) => {
+    const profile = user.profile || {};
 
-    const fullName = user.fullname || "User";
-    const initials = getInitials(fullName);
-
-
-    setProfileSummaryAvatar(initials || "U");
-    setProfileSummaryName(fullName);
-    setProfileSummaryEmail(user.email || "No email saved");
-
+    setProfileSummaryAvatar(getInitials(user.fullname));
+    setProfileSummaryName(user.fullname);
+    setProfileSummaryEmail(user.email);
     setSummaryOccupation(profile.occupation || "Not set");
     setSummaryIncomeRange(profile.salaryRange || "Not set");
     setSummaryCountry(profile.country || "Not set");
   };
 
-  const loadPageData = () => {
-    const data = getAppData();
-    const user = data.user || {};
-    const profile = data.profile || {};
-    const settings = data.settings || {
-      emailNotifications: true,
-      budgetAlerts: true,
-      monthlySummary: false,
-    };
-
-    setEditFullname(user.fullname || "");
-    setEditEmail(user.email || "");
-
-    setEditAge(profile.age || "");
-    setEditCountry(profile.country || "");
-    setEditOccupation(profile.occupation || "");
-    setEditSalaryRange(profile.salaryRange || "");
-    setEditIncomeFrequency(profile.incomeFrequency || "");
-    setEditIncomeSource(profile.incomeSource || "");
-    setEditObligationType(profile.obligationType || "");
-    setEditObligationAmount(profile.obligationAmount ?? "");
-
-    setEmailNotifications(settings.emailNotifications ?? true);
-    setBudgetAlerts(settings.budgetAlerts ?? true);
-    setMonthlySummary(settings.monthlySummary ?? false);
-
-    refreshSummary();
-  };
-
   useEffect(() => {
-    const appData = getAppData();
-
-    if (!appData.user) {
-      navigate("/signup");
+    if (!getAppData().user) {
+      navigate("/login");
       return;
     }
 
-    loadPageData();
+    const load = async () => {
+      try {
+        const { user } = await apiFetch("/api/users/me");
+        const profile = user.profile || {};
+
+        showUser(user);
+        setEditFullname(user.fullname);
+        setEditEmail(user.email);
+
+        setEditAge(profile.age || "");
+        setEditCountry(profile.country || "");
+        setEditOccupation(profile.occupation || "");
+        setEditSalaryRange(profile.salaryRange || "");
+        setEditIncomeFrequency(profile.incomeFrequency || "");
+        setEditIncomeSource(profile.incomeSource || "");
+        setEditObligationType(profile.obligationType || "");
+        setEditObligationAmount(profile.obligationAmount ?? "");
+
+        setBudgetAlerts(user.settings?.budgetAlerts ?? true);
+        setGoalReminders(user.settings?.goalReminders ?? true);
+      } catch (error) {
+        setPageError(`Could not load your account. ${error.message}`);
+      }
+    };
+
+    load();
   }, [navigate]);
 
   const clearAccountErrors = () => {
@@ -150,23 +144,20 @@ export default function ProfileView() {
         body: JSON.stringify({ fullname: editFullname.trim(), email: editEmail.trim() }),
       });
 
-      const data = getAppData();
-      data.user = {
-        ...data.user,
+      saveUser({
+        ...getAppData().user,
         fullname: result.user.fullname,
         email: result.user.email,
-      };
-      delete data.user.password;
-      saveAppData(data);
+      });
 
       setAccountSuccessMsg("Account information saved.");
-      refreshSummary();
+      showUser(result.user);
     } catch (error) {
       setEditEmailError(error.message);
     }
   };
 
-  const handleFinancialSubmit = (event) => {
+  const handleFinancialSubmit = async (event) => {
     event.preventDefault();
     clearFinancialErrors();
     setFinancialSuccessMsg("");
@@ -221,10 +212,7 @@ export default function ProfileView() {
 
     if (!isValid) return;
 
-    const data = getAppData();
-
-    data.profile = {
-      ...data.profile,
+    const profile = {
       age: Number(editAge),
       country: editCountry,
       occupation: editOccupation,
@@ -235,27 +223,60 @@ export default function ProfileView() {
       obligationAmount: Number(editObligationAmount),
     };
 
-    saveAppData(data);
-    setFinancialSuccessMsg("Financial profile saved successfully.");
-    refreshSummary();
+    try {
+      const { user } = await apiFetch("/api/users/profile", {
+        method: "PUT",
+        body: JSON.stringify(profile),
+      });
+      setFinancialSuccessMsg("Financial profile saved.");
+      showUser(user);
+    } catch (error) {
+      setEditObligationAmountError(error.message);
+    }
   };
 
-  const handlePreferencesSubmit = (event) => {
+  const handlePreferencesSubmit = async (event) => {
     event.preventDefault();
     setPreferencesSuccessMsg("");
 
-    const data = getAppData();
+    try {
+      await apiFetch("/api/users/settings", {
+        method: "PUT",
+        body: JSON.stringify({ budgetAlerts, goalReminders }),
+      });
+      setPreferencesSuccessMsg("Preferences saved.");
+    } catch (error) {
+      setPageError(`Your preferences were not saved. ${error.message}`);
+    }
+  };
 
-    data.settings = {
-      ...data.settings,
-      emailNotifications,
-      budgetAlerts,
-      monthlySummary,
-    };
+  const handlePasswordSubmit = async (event) => {
+    event.preventDefault();
+    setPasswordError("");
+    setPasswordSuccessMsg("");
 
-    saveAppData(data);
-    setPreferencesSuccessMsg("Preferences saved successfully.");
-    refreshSummary();
+    if (newPassword.length < 8) {
+      setPasswordError("Use at least 8 characters for the new password.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError("The new passwords do not match.");
+      return;
+    }
+
+    try {
+      const { token } = await apiFetch("/api/users/password", {
+        method: "PUT",
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      saveUser({ ...getAppData().user, token });
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setPasswordSuccessMsg("Password changed. Other devices were logged out.");
+    } catch (error) {
+      setPasswordError(error.message);
+    }
   };
 
   return (
@@ -272,6 +293,8 @@ export default function ProfileView() {
               </p>
             </div>
           </header>
+
+          {pageError && <p className="pageAlert" role="alert">{pageError}</p>}
 
           <section className="settingsTopGrid">
             <article className="dashboardPanel profileSummaryPanel">
@@ -311,21 +334,6 @@ export default function ProfileView() {
               <form onSubmit={handlePreferencesSubmit} className="settingsForm">
                 <div className="toggleSettingRow">
                   <div>
-                    <h3>Email Notifications</h3>
-                    <p>Receive updates and financial reminders by email.</p>
-                  </div>
-                  <label className="switch">
-                    <input
-                      type="checkbox"
-                      checked={emailNotifications}
-                      onChange={(e) => setEmailNotifications(e.target.checked)}
-                    />
-                    <span className="slider"></span>
-                  </label>
-                </div>
-
-                <div className="toggleSettingRow">
-                  <div>
                     <h3>Budget Alerts</h3>
                     <p>
                       Get alerts when spending approaches your category limits.
@@ -343,16 +351,16 @@ export default function ProfileView() {
 
                 <div className="toggleSettingRow">
                   <div>
-                    <h3>Monthly Summary</h3>
+                    <h3>Goal Reminders</h3>
                     <p>
-                      Receive a monthly overview of your financial performance.
+                      A reminder when you have not saved for a goal this month.
                     </p>
                   </div>
                   <label className="switch">
                     <input
                       type="checkbox"
-                      checked={monthlySummary}
-                      onChange={(e) => setMonthlySummary(e.target.checked)}
+                      checked={goalReminders}
+                      onChange={(e) => setGoalReminders(e.target.checked)}
                     />
                     <span className="slider"></span>
                   </label>
@@ -417,6 +425,48 @@ export default function ProfileView() {
                 </div>
 
                 <p className="settingsSuccessMsg">{accountSuccessMsg}</p>
+              </form>
+
+              <h2 className="panelSubheading">Change Password</h2>
+              <form onSubmit={handlePasswordSubmit} className="settingsForm">
+                <div className="inputGroup">
+                  <label htmlFor="currentPassword">Current Password</label>
+                  <input
+                    type="password"
+                    id="currentPassword"
+                    autoComplete="current-password"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                  />
+                </div>
+
+                <div className="inputGroup">
+                  <label htmlFor="newPassword">New Password</label>
+                  <input
+                    type="password"
+                    id="newPassword"
+                    autoComplete="new-password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                  />
+                </div>
+
+                <div className="inputGroup">
+                  <label htmlFor="confirmPassword">Confirm New Password</label>
+                  <input
+                    type="password"
+                    id="confirmPassword"
+                    autoComplete="new-password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                  />
+                </div>
+
+                <p className="errorMsg" role="alert">{passwordError}</p>
+                <div className="settingsActionRow">
+                  <button type="submit" className="primaryBtn smallBtn">Change Password</button>
+                </div>
+                <p className="settingsSuccessMsg">{passwordSuccessMsg}</p>
               </form>
             </article>
 

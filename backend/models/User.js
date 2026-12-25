@@ -22,6 +22,17 @@ const userSchema = new mongoose.Schema(
       minlength: 6,
     },
 
+    status: {
+      type: String,
+      enum: ["active", "suspended"],
+      default: "active",
+    },
+
+    // Tokens issued before this moment stop working.
+    passwordChangedAt: { type: Date },
+
+    readNotifications: { type: [String], default: [] },
+
     profile: {
       age: Number,
       country: String,
@@ -34,7 +45,11 @@ const userSchema = new mongoose.Schema(
     },
 
     settings: {
-      notifications: {
+      budgetAlerts: {
+        type: Boolean,
+        default: true,
+      },
+      goalReminders: {
         type: Boolean,
         default: true,
       },

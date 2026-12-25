@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { getAppData, saveAppData } from "../utils/storage";
+import { saveUser } from "../utils/storage";
 import { apiFetch } from "../utils/api";
 import AuthLayout from "../components/AuthLayout";
 
@@ -23,15 +23,7 @@ export default function Login() {
         body: JSON.stringify({ email, password }),
       });
 
-      const appData = getAppData();
-
-      appData.user = {
-        ...data.user,
-        token: data.token,
-      };
-
-      appData.isLoggedIn = true;
-      saveAppData(appData);
+      saveUser({ ...data.user, token: data.token });
 
       navigate("/dashboard");
     } catch (err) {

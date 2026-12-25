@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { setQuestionnaire } from "../utils/storage";
 import { apiFetch } from "../utils/api";
 
 export default function Questionnaire() {
@@ -79,8 +78,6 @@ export default function Questionnaire() {
       categories,
     };
 
-    setQuestionnaire(questionnaireData);
-
     try {
       setLoading(true);
 
@@ -91,9 +88,7 @@ export default function Questionnaire() {
 
       navigate("/profile");
     } catch (err) {
-      console.error("Could not save questionnaire to server:", err.message);
-      setSubmitError("Could not save to server, but your answers were saved locally.");
-      navigate("/profile");
+      setSubmitError(`Your answers were not saved. ${err.message}`);
     } finally {
       setLoading(false);
     }

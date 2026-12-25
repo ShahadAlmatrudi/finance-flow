@@ -15,10 +15,6 @@ const budgetCategorySchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
-    spent: {
-      type: Number,
-      default: 0,
-    },
   },
   { timestamps: true }
 );

@@ -26,6 +26,13 @@ exports.protect = async (req, res, next) => {
     const user = await User.findById(decoded.id).select("-password");
     if (!user) return res.status(401).json({ message: "This account no longer exists." });
 
+    if (user.status === "suspended") {
+      return res.status(401).json({ message: "This account is suspended." });
+    }
+    if (user.passwordChangedAt && decoded.iat < Math.floor(user.passwordChangedAt.getTime() / 1000)) {
+      return res.status(401).json({ message: "Your password changed. Please log in again." });
+    }
+
     req.user = user;
   } catch {
     return res.status(401).json({ message: "Your session has expired. Please log in again." });

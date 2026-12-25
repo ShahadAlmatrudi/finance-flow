@@ -1,12 +1,13 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const Setting = require("../models/Setting");
 
-const generateToken = (userId) => {
+const generateToken = (exports.generateToken = (userId) => {
   return jwt.sign({ id: userId }, process.env.JWT_SECRET, {
     expiresIn: "7d",
   });
-};
+});
 
 exports.signup = async (req, res) => {
   try {
@@ -22,6 +23,11 @@ exports.signup = async (req, res) => {
       return res.status(400).json({
         message: "Password must be at least 6 characters.",
       });
+    }
+
+    const settings = await Setting.findOne({ key: "site" });
+    if (settings && !settings.allowSignups) {
+      return res.status(403).json({ message: "New accounts are closed for now." });
     }
 
     const existingUser = await User.findOne({ email: email.trim().toLowerCase() });
@@ -81,6 +87,10 @@ exports.login = async (req, res) => {
       return res.status(401).json({
         message: "Invalid email or password.",
       });
+    }
+
+    if (user.status === "suspended") {
+      return res.status(403).json({ message: "This account is suspended." });
     }
 
     res.status(200).json({

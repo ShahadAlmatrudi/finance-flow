@@ -9,6 +9,8 @@ const transactionSchema = new mongoose.Schema(
     amount: { type: Number, required: true, min: 0 },
     category: { type: String },
     description: { type: String },
+    // False when an imported row was already part of the saved balance.
+    affectsBalance: { type: Boolean, default: true },
     date: { type: Date, default: Date.now },
   },
   { timestamps: true }

@@ -1,234 +1,65 @@
-import { useMemo, useState } from "react";
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  Tooltip,
-  Legend,
-} from "chart.js";
-import { Bar } from "react-chartjs-2";
-import AdminSidebar from "../components/AdminSidebar";
-import AdminStatCard from "../components/AdminStatCard";
-import { defaultUsers, defaultActions } from "../data/adminData";
+import { Link } from "react-router-dom";
+import AdminPage from "../components/AdminPage";
+import useAdminData from "../components/useAdminData";
+import BarChart from "../../app/components/BarChart";
+import { formatDate } from "../../app/utils/format";
 
-ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
+const SERIES = [{ key: "count", label: "New users", color: "var(--blue)" }];
 
-function formatTimeAgo(dateString) {
-  const now = new Date();
-  const actionDate = new Date(dateString);
-  const diffInSeconds = Math.floor((now - actionDate) / 1000);
-
-  if (diffInSeconds < 60) return "Just now";
-
-  const diffInMinutes = Math.floor(diffInSeconds / 60);
-  if (diffInMinutes < 60) {
-    return `${diffInMinutes} minute${diffInMinutes > 1 ? "s" : ""} ago`;
-  }
-
-  const diffInHours = Math.floor(diffInMinutes / 60);
-  if (diffInHours < 24) {
-    return `${diffInHours} hour${diffInHours > 1 ? "s" : ""} ago`;
-  }
-
-  const diffInDays = Math.floor(diffInHours / 24);
-  return `${diffInDays} day${diffInDays > 1 ? "s" : ""} ago`;
-}
-
-function AdminDashboard() {
-  const [searchInput, setSearchInput] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-
-  const users = JSON.parse(localStorage.getItem("adminUsers")) || defaultUsers;
-  const actions =
-    JSON.parse(localStorage.getItem("adminActions")) || defaultActions;
-
-  const totalUsers = users.length;
-  const pendingTransactions = 42;
-  const averageSavingRate = "68%";
-
-  useMemo(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(searchInput);
-    }, 250);
-
-    return () => clearTimeout(timer);
-  }, [searchInput]);
-
-  const filteredActions = useMemo(() => {
-    const term = debouncedSearch.toLowerCase().trim();
-    const source = actions.slice(0, 5);
-
-    if (!term) return source;
-
-    return source.filter((action) => {
-      const titleMatch = action.title?.toLowerCase().includes(term);
-      const timeText = action.createdAt
-        ? formatTimeAgo(action.createdAt).toLowerCase()
-        : (action.time || "").toLowerCase();
-
-      return titleMatch || timeText.includes(term);
-    });
-  }, [actions, debouncedSearch]);
-
-  const growthData = [20, 35, 28, 45, 38, 52];
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
-
-  const chartData = {
-    labels: months,
-    datasets: [
-      {
-        label: "User Growth",
-        data: growthData,
-        backgroundColor: "#3a72e8",
-        borderRadius: 6,
-        borderSkipped: false,
-        maxBarThickness: 48,
-      },
-    ],
-  };
-
-  const chartOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    animation: {
-      duration: 800,
-    },
-    plugins: {
-      legend: {
-        display: false,
-      },
-      tooltip: {
-        backgroundColor: "#14274b",
-        titleColor: "#ffffff",
-        bodyColor: "#ffffff",
-        padding: 12,
-        cornerRadius: 10,
-        displayColors: false,
-        callbacks: {
-          label: function (context) {
-            return ` Growth: ${context.raw}`;
-          },
-        },
-      },
-    },
-    scales: {
-      x: {
-        grid: {
-          display: false,
-          drawBorder: false,
-        },
-        ticks: {
-          color: "#7487a8",
-          font: {
-            size: 12,
-            weight: "600",
-          },
-        },
-      },
-      y: {
-        beginAtZero: true,
-        suggestedMax: 60,
-        ticks: {
-          stepSize: 20,
-          color: "#7487a8",
-          font: {
-            size: 12,
-            weight: "600",
-          },
-        },
-        grid: {
-          color: "rgba(116, 135, 168, 0.25)",
-          borderDash: [4, 4],
-          drawBorder: false,
-        },
-      },
-    },
-  };
+export default function AdminDashboard() {
+  const { data, error } = useAdminData("/overview");
 
   return (
-    <div className="admin-layout">
-      <AdminSidebar />
+    <AdminPage title="Dashboard" error={error}>
+      {!data && !error && <p className="admin-page-subtitle">Loading...</p>}
 
-      <main className="admin-main">
-        <div className="admin-topbar">
-          <div>
-            <h1 className="admin-page-title">Dashboard</h1>
-            <p className="admin-page-subtitle">
-              Monitor platform activity and admin operations
-            </p>
-          </div>
+      {data && (
+        <>
+          <section className="admin-stats-grid">
+            <div className="admin-stat-card">
+              <p className="admin-stat-title">Users</p>
+              <p className="admin-stat-value">{data.totalUsers}</p>
+              <p className="admin-stat-note">{data.suspendedUsers} suspended</p>
+            </div>
+            <div className="admin-stat-card">
+              <p className="admin-stat-title">Transactions</p>
+              <p className="admin-stat-value">{data.transactionCount}</p>
+              <p className="admin-stat-note">Since the start</p>
+            </div>
+            <div className="admin-stat-card">
+              <p className="admin-stat-title">Transactions this month</p>
+              <p className="admin-stat-value">{data.transactionsThisMonth}</p>
+              <p className="admin-stat-note">Across all users</p>
+            </div>
+          </section>
 
-          <input
-            type="text"
-            placeholder="Search recent actions..."
-            className="admin-search-input"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-          />
-        </div>
-
-        <section className="admin-stats-grid">
-          <AdminStatCard
-            title="Total Users"
-            value={totalUsers}
-            note="12% since last month"
-            trend="up"
-          />
-          <AdminStatCard
-            title="Pending Transactions"
-            value={pendingTransactions}
-            note="5% since last week"
-            trend="down"
-          />
-          <AdminStatCard
-            title="Average Saving Rate"
-            value={averageSavingRate}
-            note="8% since last month"
-            trend="up"
-          />
-        </section>
-
-        <section className="admin-dashboard-grid dashboard-better-grid">
-          <div className="admin-panel admin-chart-panel">
-            <div className="admin-panel-header">
-              <h2>User Growth Over Time</h2>
+          <section className="admin-dashboard-grid">
+            <div className="admin-panel">
+              <div className="admin-panel-header"><h2>New users, last 6 months</h2></div>
+              <BarChart rows={data.signups} series={SERIES} format={String} />
             </div>
 
-            <div className="admin-real-chart-wrap">
-              <Bar data={chartData} options={chartOptions} />
-            </div>
-          </div>
-
-          <div className="admin-panel admin-actions-panel">
-            <div className="admin-panel-header">
-              <h2>Recent Admin Actions</h2>
-            </div>
-
-            <ul className="admin-action-list">
-              {filteredActions.length > 0 ? (
-                filteredActions.map((action) => (
-                  <li key={action.id} className="admin-action-item">
-                    <span className="admin-action-dot"></span>
-                    <div>
-                      <strong>{action.title}</strong>
-                      <p className="admin-action-time">
-                        {action.createdAt
-                          ? formatTimeAgo(action.createdAt)
-                          : action.time}
-                      </p>
-                    </div>
-                  </li>
-                ))
+            <div className="admin-panel">
+              <div className="panelHeader">
+                <h2>Newest users</h2>
+                <Link to="/admin/users" className="textLink">See all</Link>
+              </div>
+              {data.newestUsers.length === 0 ? (
+                <p className="admin-empty">No one has signed up yet.</p>
               ) : (
-                <li className="admin-empty">No matching actions found.</li>
+                <ul className="admin-action-list">
+                  {data.newestUsers.map((user) => (
+                    <li key={user._id} className="admin-action-item">
+                      <strong>{user.fullname}</strong>
+                      <p className="admin-action-time">Joined {formatDate(user.createdAt)}</p>
+                    </li>
+                  ))}
+                </ul>
               )}
-            </ul>
-          </div>
-        </section>
-      </main>
-    </div>
+            </div>
+          </section>
+        </>
+      )}
+    </AdminPage>
   );
 }
-
-export default AdminDashboard;

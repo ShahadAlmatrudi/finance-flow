@@ -387,36 +387,22 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--blue); }
 .negativeAmount { color: var(--ink); }
 
 .transactionsToolbar { display: grid; grid-template-columns: 1fr 200px; gap: 12px; margin-bottom: 8px; }
-.analyticsSnapshotItem { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1.5px solid var(--line); }
-.analyticsSnapshotItem:first-child { padding-top: 0; border-top: 0; }
-.analyticsSnapshotLabel { color: var(--muted); }
 
 /* Categories, used on several pages */
 .categoryList,
-.categoryManagerList,
-.analyticsCategoryList { display: flex; flex-direction: column; gap: 20px; }
+.categoryManagerList { display: flex; flex-direction: column; gap: 20px; }
 .categoryTopRow,
-.categoryBottomRow,
 .categoryManagerTop,
-.categoryManagerBottom,
-.analyticsCategoryTop,
-.analyticsCategoryBottom { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.categoryManagerBottom { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .categoryName,
-.categoryManagerTop h3,
-.analyticsCategoryTop h3 { font-size: 15px; font-weight: 600; }
+.categoryManagerTop h3 { font-size: 15px; font-weight: 600; }
 .categoryAmounts,
-.categoryBottomRow,
 .categoryManagerTop p,
-.categoryManagerBottom,
-.analyticsCategoryTop p,
-.analyticsCategoryBottom { color: var(--muted); font-size: 14px; }
-.analyticsCategoryPercent { font-size: 18px; font-weight: 700; }
+.categoryManagerBottom { color: var(--muted); font-size: 14px; }
 .categoryManagerActions { display: flex; gap: 6px; }
 
-.categoryBar,
-.analyticsBar { height: 12px; margin: 8px 0; background: var(--sky-soft); border-radius: 6px 2px 6px 2px; overflow: hidden; }
-.categoryBarFill,
-.analyticsBarFill { height: 100%; background: var(--blue); border-radius: 6px 2px 6px 2px; }
+.categoryBar { height: 12px; margin: 8px 0; background: var(--sky-soft); border-radius: 6px 2px 6px 2px; overflow: hidden; }
+.categoryBarFill { height: 100%; background: var(--blue); border-radius: 6px 2px 6px 2px; }
 .categoryBarFill.nearLimit { background: var(--coral); }
 .goalBar .categoryBarFill { background: var(--sun); }
 
@@ -445,7 +431,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--blue); }
 .analyticsStatCard { padding: 22px 24px; }
 .analyticsStatLabel,
 .analyticsStatNote { color: #c3d1ea; font-size: 14px; font-weight: 500; }
-.analyticsStatValue { margin: 4px 0; font-size: 24px; letter-spacing: -0.02em; }
+.analyticsStatValue { font-weight: 700; margin: 4px 0; font-size: 24px; letter-spacing: -0.02em; }
 .analyticsGrid { display: grid; grid-template-columns: 3fr 2fr; gap: 20px; align-items: start; }
 .analyticsInsightItem { padding: 14px 0; border-top: 1.5px solid var(--line); }
 .analyticsInsightItem:first-child { padding-top: 0; border-top: 0; }
@@ -485,10 +471,6 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--blue); }
 .savedCardBottom strong { font-size: 17px; }
 
 /* Notifications */
-.notificationsStats { display: flex; flex-wrap: wrap; gap: 10px 32px; }
-.miniStatCard { display: flex; align-items: baseline; gap: 8px; }
-.miniStatLabel { color: var(--muted); font-weight: 500; }
-.miniStatValue { font-size: 20px; }
 .notificationItem { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 16px 0; border-top: 1.5px solid var(--line); }
 .notificationItem:first-child { padding-top: 0; border-top: 0; }
 .notificationLeft { display: flex; align-items: flex-start; gap: 16px; }
@@ -496,14 +478,9 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--blue); }
 .badgeGoal { background: var(--sun-soft); color: var(--sun-ink); }
 .badgeBudget { background: var(--sky-soft); color: var(--blue-ink); }
 .badgeAccount { background: var(--mint-soft); color: var(--mint-ink); }
-.badgeReminder { background: var(--coral-soft); color: var(--coral-ink); }
-.badgeInfo { background: var(--tint); color: var(--muted); }
 .notificationContent h3 { font-size: 15px; font-weight: 700; }
 .read .notificationContent h3 { font-weight: 500; }
 .notificationContent p { color: var(--muted); font-size: 14px; }
-.notificationRight { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
-.notificationStatus { font-size: 14px; font-weight: 600; color: var(--muted); }
-.unreadStatus { color: var(--blue); }
 .notificationActionBtn { background: none; border: 0; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Account settings */
@@ -557,13 +534,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--blue); }
 .onboardingLogo { width: 72px; height: 72px; margin-bottom: 20px; }
 .welcomeTitle { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; }
 .welcomeSubtitle { margin: 10px 0 26px; color: var(--muted); font-size: 17px; }
-.welcomeSummary { margin-bottom: 26px; padding: 8px 22px; background: var(--surface); border-radius: var(--radius); }
-.welcomeSummaryItem { display: flex; justify-content: space-between; padding: 12px 0; border-top: 1.5px solid var(--line); }
-.welcomeSummaryItem:first-child { border-top: 0; }
-.summaryLabel { color: var(--muted); }
-.summaryValue { font-weight: 700; }
 .welcomeActions { display: flex; flex-direction: column; gap: 12px; }
-.welcomeHelpText { margin-top: 18px; color: var(--muted); }
 
 /* Smaller screens */
 @media (max-width: 1080px) {
@@ -617,3 +588,39 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--blue); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
+
+/* Adding and importing transactions */
+.modeTabs { display: flex; gap: 8px; margin-bottom: 22px; }
+.modeTabs button { padding: 10px 18px; background: var(--sky-soft); border: 0; border-radius: 14px 4px 14px 4px; font-weight: 600; }
+.modeTabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.typeSwitch { display: flex; gap: 20px; }
+.typeSwitch label { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+.linkBtn { padding: 0; background: none; border: 0; color: var(--blue); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.previewTable { max-height: 420px; overflow: auto; border: 1.5px solid var(--line); border-radius: var(--radius-field); }
+.previewTable table { width: 100%; min-width: 620px; border-collapse: collapse; }
+.previewTable th { position: sticky; top: 0; padding: 10px 14px; background: var(--tint); color: var(--muted); font-size: 14px; font-weight: 600; text-align: left; }
+.previewTable td { padding: 8px 14px; border-top: 1.5px solid var(--line); white-space: nowrap; }
+.previewTable td:nth-child(2) { white-space: normal; }
+.previewTable td:last-child { font-weight: 600; }
+.previewTable input { width: 100%; min-width: 140px; padding: 7px 10px; background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: 8px; }
+.showMore { margin-top: 16px; }
+
+/* Bar chart */
+.barPlot { display: flex; gap: clamp(6px, 2vw, 22px); height: 240px; }
+.barGroup { display: flex; flex: 1; flex-direction: column; min-width: 0; gap: 8px; text-align: center; color: var(--muted); font-size: 14px; }
+.bars { display: flex; flex: 1; align-items: flex-end; justify-content: center; gap: 3px; border-bottom: 1.5px solid var(--line-strong); }
+.bars div { flex: 1; max-width: 34px; border-radius: 8px 2px 0 0; }
+.barLegend { display: flex; gap: 22px; margin-top: 16px; font-size: 14px; font-weight: 500; }
+.barLegend span { display: flex; align-items: center; gap: 8px; }
+.barLegend i { width: 12px; height: 12px; border-radius: 4px 1px 4px 1px; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Plans and account */
+.goalSaved { font-size: 26px; letter-spacing: -0.02em; }
+.goalProgress { height: 14px; background: #fff; }
+.goalProgress .categoryBarFill { background: var(--sun); }
+.planActions { margin-top: 18px; }
+.pageFootnote { margin-top: 20px; color: var(--muted); }
+.panelSubheading { margin: 26px 0 16px; padding-top: 22px; border-top: 1.5px solid var(--line); font-size: 18px; }
+.savedCardTop { display: flex; align-items: center; justify-content: space-between; }
+.savedCardTop button { padding: 4px 0; background: none; border: 0; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

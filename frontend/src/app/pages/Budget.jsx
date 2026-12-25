@@ -27,10 +27,7 @@ export default function Budget() {
       const data = await apiFetch("/api/budget");
       setCategories(data.categories || []);
     } catch (err) {
-      console.error("Could not load budget from server:", err.message);
-
-      const local = getAppData();
-      setCategories(local.plan?.categories || []);
+      setAddCategoryError(`Could not load your budget. ${err.message}`);
     }
   };
 
@@ -42,8 +39,6 @@ export default function Budget() {
       return;
     }
 
-
-    setPlan(appData.plan || {});
 
     apiFetch("/api/plans")
       .then((data) => data.plans?.[0] && setPlan(data.plans[0]))

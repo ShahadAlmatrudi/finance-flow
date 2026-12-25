@@ -1,12 +1,20 @@
 const express = require("express");
-const { createPlan, getPlans, updatePlan, deletePlan } = require("../controllers/planController");
-const { protect } = require("../middleware/authMiddleware");
-
 const router = express.Router();
+const { protect } = require("../middleware/authMiddleware");
+const {
+  createPlan,
+  getPlans,
+  updatePlan,
+  addSavings,
+  deletePlan,
+} = require("../controllers/planController");
 
-router.post("/", protect, createPlan);
-router.get("/", protect, getPlans);
-router.put("/:id", protect, updatePlan);
-router.delete("/:id", protect, deletePlan);
+router.use(protect);
+
+router.post("/", createPlan);
+router.get("/", getPlans);
+router.put("/:id", updatePlan);
+router.post("/:id/savings", addSavings);
+router.delete("/:id", deletePlan);
 
 module.exports = router;

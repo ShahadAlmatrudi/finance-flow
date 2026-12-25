@@ -113,6 +113,17 @@ export default function Cards() {
     }
   };
 
+  const handleRemoveCard = async (card) => {
+    if (!window.confirm(`Remove ${card.cardName} ${card.cardNumber}? Its transactions stay.`)) return;
+
+    try {
+      await apiFetch(`/api/cards/${card._id}`, { method: "DELETE" });
+      loadCards();
+    } catch (error) {
+      setPageError(`The card was not removed. ${error.message}`);
+    }
+  };
+
   const handleCashSubmit = async (event) => {
     event.preventDefault();
     setCashError("");
@@ -300,6 +311,7 @@ export default function Cards() {
                   >
                     <div className="savedCardTop">
                       <span className="savedCardBrand">{card.cardName}</span>
+                      <button type="button" onClick={() => handleRemoveCard(card)}>Remove</button>
                     </div>
 
                     <div className="savedCardNumber">

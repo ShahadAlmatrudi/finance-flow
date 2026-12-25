@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { setPlan } from "../utils/storage";
 import { apiFetch } from "../utils/api";
 
 export default function PlanSetup() {
@@ -85,6 +84,7 @@ export default function PlanSetup() {
   const [savingAccountError, setSavingAccountError] = useState("");
   const [categoriesError, setCategoriesError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const clearErrors = () => {
     setGoalTypeError("");
@@ -219,8 +219,6 @@ export default function PlanSetup() {
       categories: categoriesData,
     };
 
-    setPlan(planData);
-
     try {
       setLoading(true);
 
@@ -242,8 +240,7 @@ export default function PlanSetup() {
         navigate("/cards");
       }
     } catch (err) {
-      console.error("Could not save plan to server:", err.message);
-      navigate(editingPlanId ? "/plans" : "/cards");
+      setSubmitError(`Your plan was not saved. ${err.message}`);
     } finally {
       setLoading(false);
     }
@@ -449,6 +446,9 @@ export default function PlanSetup() {
                 ))}
               </div>
             </div>
+
+            <p className="errorMsg" role="alert">{submitError}</p>
+
 
             <div className="actionRow dualButtons">
               <button

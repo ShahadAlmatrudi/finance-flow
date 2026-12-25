@@ -10,7 +10,6 @@ import Questionnaire from "./app/pages/Questionnaire";
 import Profile from "./app/pages/Profile";
 import PlanSetup from "./app/pages/PlanSetup";
 import Cards from "./app/pages/Cards";
-import Welcome from "./app/pages/Welcome";
 import Dashboard from "./app/pages/Dashboard";
 import Transactions from "./app/pages/Transactions";
 import Budget from "./app/pages/Budget";
@@ -44,7 +43,6 @@ export default function App() {
         <Route path="/questionnaire" element={<Questionnaire />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/plan-setup" element={<PlanSetup />} />
-        <Route path="/welcome" element={<Welcome />} />
 
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/transactions" element={<Transactions />} />

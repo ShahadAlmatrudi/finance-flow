@@ -18,6 +18,8 @@ const planSchema = new mongoose.Schema(
     targetAmount: { type: Number, required: true },
     targetDate: { type: String, required: true },
     monthlySaving: { type: Number, required: true },
+    savedAmount: { type: Number, default: 0, min: 0 },
+    lastSavedAt: { type: Date },
     savingAccount: { type: String, required: true },
     autoTransfer: { type: Boolean, default: false },
     emergencyFund: { type: Boolean, default: false },

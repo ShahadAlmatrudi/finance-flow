@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { setProfile } from "../utils/storage";
+import { apiFetch } from "../utils/api";
 
 export default function Profile() {
   const navigate = useNavigate();
+  const [submitError, setSubmitError] = useState("");
 
   const [age, setAge] = useState("");
   const [country, setCountry] = useState("");
@@ -34,7 +35,7 @@ export default function Profile() {
     setObligationAmountError("");
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     clearErrors();
 
@@ -99,8 +100,12 @@ export default function Profile() {
       obligationAmount: Number(obligationAmount),
     };
 
-    setProfile(profileData);
-    navigate("/plan-setup");
+    try {
+      await apiFetch("/api/users/profile", { method: "PUT", body: JSON.stringify(profileData) });
+      navigate("/plan-setup");
+    } catch (error) {
+      setSubmitError(`Your profile was not saved. ${error.message}`);
+    }
   };
 
   return (
@@ -285,6 +290,9 @@ export default function Profile() {
               />
               <small className="errorMsg">{obligationAmountError}</small>
             </div>
+
+            <p className="errorMsg" role="alert">{submitError}</p>
+
 
             <div className="actionRow dualButtons">
               <button

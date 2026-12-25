@@ -1,14 +1,14 @@
 const BudgetCategory = require("../models/BudgetCategory");
+const { getBudgetWithSpending } = require("../utils/budget");
 
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // GET /api/budget
 exports.getBudget = async (req, res) => {
   try {
-    const categories = await BudgetCategory.find({ user: req.user._id }).sort({ createdAt: 1 });
-    res.status(200).json({ categories });
+    res.status(200).json(await getBudgetWithSpending(req.user._id));
   } catch (error) {
-    res.status(500).json({ message: "Failed to get budget.", error: error.message });
+    res.status(500).json({ message: "Failed to get budget." });
   }
 };
 
@@ -32,14 +32,13 @@ exports.addCategory = async (req, res) => {
 
     const category = await BudgetCategory.create({
       user: req.user._id,
-      name,
+      name: name.trim(),
       limit: Number(limit),
-      spent: 0,
     });
 
     res.status(201).json({ message: "Category added.", category });
   } catch (error) {
-    res.status(500).json({ message: "Failed to add category.", error: error.message });
+    res.status(500).json({ message: "Failed to add category." });
   }
 };
 
@@ -52,14 +51,16 @@ exports.updateCategory = async (req, res) => {
       return res.status(404).json({ message: "Category not found." });
     }
 
-    if (req.body.name !== undefined) category.name = req.body.name;
-    if (req.body.limit !== undefined) category.limit = Number(req.body.limit);
-    if (req.body.spent !== undefined) category.spent = Number(req.body.spent);
+    const limit = Number(req.body.limit);
+    if (!Number.isFinite(limit) || limit <= 0) {
+      return res.status(400).json({ message: "Enter a limit greater than 0." });
+    }
+    category.limit = limit;
 
     await category.save();
     res.status(200).json({ message: "Category updated.", category });
   } catch (error) {
-    res.status(500).json({ message: "Failed to update category.", error: error.message });
+    res.status(500).json({ message: "Failed to update category." });
   }
 };
 
@@ -74,6 +75,6 @@ exports.deleteCategory = async (req, res) => {
 
     res.status(200).json({ message: "Category deleted." });
   } catch (error) {
-    res.status(500).json({ message: "Failed to delete category.", error: error.message });
+    res.status(500).json({ message: "Failed to delete category." });
   }
 };
