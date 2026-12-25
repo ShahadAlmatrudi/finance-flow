@@ -175,15 +175,30 @@ svg { flex-shrink: 0; }
 .siteFooter a { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 
 /* Log in and sign up */
-.authLayout { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; background: var(--surface); }
-.authMain { display: flex; flex-direction: column; padding: 28px clamp(20px, 6vw, 88px) 48px; }
-.authForm { width: 100%; max-width: 400px; margin: auto 0; padding-top: 32px; }
-.authForm h1 { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; }
-.authForm .subtitle { margin: 8px 0 28px; color: var(--muted); }
-.authSwitch { margin-top: 18px; color: var(--muted); }
+.authPage { display: flex; min-height: 100vh; padding: 40px 20px; background: var(--surface); }
+.authForm { width: 100%; max-width: 400px; margin: auto; }
+.authLogo { display: block; width: fit-content; margin: 0 auto 20px; }
+.authForm h1 { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; text-align: center; }
+.authForm .subtitle { margin: 8px 0 28px; color: var(--muted); text-align: center; }
+.authSwitch { margin-top: 18px; color: var(--muted); text-align: center; }
 .authSwitch + .authSwitch { margin-top: 6px; }
-.authArt { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--ink); }
-.authArt svg { display: block; width: 100%; height: 100%; }
+
+.animatedLogo { display: block; width: 92px; height: 104px; overflow: visible; }
+.ribbon { animation: ribbonFlow 0.7s cubic-bezier(0.22, 0.8, 0.3, 1) both; }
+.ribbonMiddle { animation-delay: 0.22s; }
+.ribbonStem { animation-name: ribbonDrop; animation-duration: 0.5s; animation-delay: 0.55s; }
+.authLogo:hover .ribbonTop { transform: translateX(8px); }
+.authLogo:hover .ribbonMiddle { transform: translateX(4px); }
+
+@keyframes ribbonFlow {
+  from { clip-path: inset(0 100% 0 0); translate: -46px 30px; }
+  to { clip-path: inset(0 0 0 0); translate: 0 0; }
+}
+@keyframes ribbonDrop {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+.ribbon { transition: transform 0.25s ease-out; }
 
 /* Form fields */
 .mainForm,
@@ -557,10 +572,8 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--blue); }
   .sidebar.isOpen .sidebarBody { display: flex; padding-top: 20px; }
   .mainContent { padding-top: 26px; }
 
-  .hero,
-  .authLayout { grid-template-columns: minmax(0, 1fr); }
+  .hero { grid-template-columns: minmax(0, 1fr); }
   .featureRow { grid-template-columns: minmax(0, 1fr); }
-  .authArt { display: none; }
 }
 
 @media (max-width: 600px) {
@@ -586,7 +599,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--blue); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { transition: none !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
 /* Adding and importing transactions */
