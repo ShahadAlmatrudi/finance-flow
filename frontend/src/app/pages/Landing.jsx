@@ -113,7 +113,6 @@ export default function Landing() {
           <h2>About FinanceFlow</h2>
           <p>A university team project built with React, Node.js and MongoDB.</p>
         </div>
-        <a href="https://github.com/ShahadAlmatrudi/finance-flow">View the code on GitHub</a>
       </footer>
     </div>
   );
