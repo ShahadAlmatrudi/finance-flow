@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { saveUser } from "../utils/storage";
 import { apiFetch } from "../utils/api";
 import AuthLayout from "../components/AuthLayout";
+import PasswordInput from "../components/PasswordInput";
+import WakingNote from "../components/WakingNote";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -52,9 +54,8 @@ export default function Login() {
 
         <div className="inputGroup">
           <label htmlFor="password">Password</label>
-          <input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -67,6 +68,7 @@ export default function Login() {
         <button type="submit" className="primaryBtn fullBtn" disabled={loading}>
           {loading ? "Logging in..." : "Log in"}
         </button>
+        <WakingNote waiting={loading} />
       </form>
 
       <p className="authSwitch">

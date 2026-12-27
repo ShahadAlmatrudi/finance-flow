@@ -7,6 +7,9 @@ import { FRAGMENT, VERTEX } from "./cardShader";
 
 const FONT = '"Source Sans 3", sans-serif';
 const CARD_RATIO = 1.586;
+const CLEARANCE = 16;
+// The part of the opening screen that has to scroll by for the card to finish its turn.
+const TURN_LENGTH = 0.14;
 
 function loadImage(src) {
   return new Promise((resolve, reject) => {
@@ -93,10 +96,36 @@ function printCard() {
   return [ink, relief];
 }
 
-// Where the name and the card sit, in pixels from the top left.
-function arrange(width, height) {
+// How the card stands: scrolled goes from 0 to 1, the pointer from -1 to 1.
+function pose(scrolled, x = 0, y = 0) {
+  return {
+    turn: -0.4 + scrolled * 0.8 + x * 0.12,
+    lean: -0.26 + scrolled * 0.12 + y * 0.08,
+    roll: 0.13 - scrolled * 0.1,
+    lift: 0.34 + 0.06 * scrolled,
+  };
+}
+
+// The lowest point the card reaches on the screen while it turns, or follows the pointer.
+function lowestPoint(cardWidth, centre, height) {
+  const [halfWidth, halfHeight, eye] = [cardWidth / 2, cardWidth / 2 / CARD_RATIO, cardWidth * 4];
+  let lowest = 0;
+  for (const scrolled of [0, 0.5, 1]) for (const x of [-1, 1]) for (const y of [-1, 1]) {
+    const { turn, lean, roll, lift } = pose(scrolled, x, y);
+    const m = rotation(turn, lean, roll);
+    for (const [cx, cy] of [[-halfWidth, -halfHeight], [halfWidth, -halfHeight]]) {
+      const up = height / 2 - centre + m[1] * cx + m[4] * cy;
+      const near = cardWidth * lift + m[2] * cx + m[5] * cy;
+      lowest = Math.max(lowest, height / 2 - (up * eye) / (eye - near));
+    }
+  }
+  return lowest;
+}
+
+// Where the name and the card sit, in pixels from the top left. The text starts at floor.
+function arrange(width, height, floor) {
   const edge = Math.min(Math.max(width * 0.06, 20), 88);
-  const tall = width <= 700;
+  const tall = width <= 700 && height > width;
   const lines = tall ? ["Finance", "Flow"] : ["FinanceFlow"];
   const [, pen] = newCanvas(1, 1);
   pen.font = `700 100px ${FONT}`;
@@ -109,8 +138,11 @@ function arrange(width, height) {
   // The card covers only the feet of the letters, and stops above the bar.
   const from = last - size * 0.27;
   const room = height - 88 - from;
-  const cardWidth = tall ? Math.min(width * 0.74, height * 0.4) : Math.min(width * 0.4, room / 0.84);
-  const centre = tall ? last + cardWidth * 0.34 : from + Math.min(room / 2, cardWidth * 0.46);
+  let cardWidth = tall ? Math.min(width * 0.74, height * 0.4) : Math.min(width * 0.4, room / 0.84);
+  const middle = () => (tall ? last + cardWidth * 0.34 : from + Math.min(room / 2, cardWidth * 0.46));
+  // Never let the card touch the text: make it smaller until it clears it.
+  while (cardWidth > 120 && lowestPoint(cardWidth, middle(), height) > floor - CLEARANCE) cardWidth -= 2;
+  const centre = middle();
   return { edge, lines, size, baseline, cardWidth, centre };
 }
 
@@ -211,19 +243,17 @@ export default function CardScene({ trackRef }) {
         const seconds = still ? 0 : (now - began) / 1000;
         const enter = still ? 1 : 1 - (1 - Math.min(seconds / 2.4, 1)) ** 4;
 
-        const track = trackRef.current;
-        const room = track.offsetHeight - canvas.clientHeight;
-        const target = room > 0 ? Math.min(Math.max(-track.getBoundingClientRect().top / room, 0), 1) : 0;
+        const past = -trackRef.current.getBoundingClientRect().top / (canvas.clientHeight * TURN_LENGTH);
+        const target = still ? 0 : Math.min(Math.max(past, 0), 1);
         // Everything the person does is followed a little late, so the card feels heavy.
         scrolled += (target - scrolled) * (still ? 1 : 0.07);
         pointer.nearX += (pointer.x - pointer.nearX) * 0.05;
         pointer.nearY += (pointer.y - pointer.nearY) * 0.05;
 
         const { cardWidth, centre, height } = layout;
-        const turn = -0.4 - (1 - enter) * 1.1 + scrolled * 0.8 + pointer.nearX * 0.12;
-        const lean = -0.26 + scrolled * 0.12 + pointer.nearY * 0.08;
-        gl.uniformMatrix3fv(at.turn, false, rotation(turn, lean, 0.13 - scrolled * 0.1));
-        gl.uniform3f(at.centre, 0, height / 2 - centre, cardWidth * (0.34 + 0.06 * scrolled));
+        const { turn, lean, roll, lift } = pose(scrolled, pointer.nearX, pointer.nearY);
+        gl.uniformMatrix3fv(at.turn, false, rotation(turn - (1 - enter) * 1.1, lean, roll));
+        gl.uniform3f(at.centre, 0, height / 2 - centre, cardWidth * lift);
         gl.uniform1f(at.time, seconds);
         gl.uniform1f(at.sun, enter);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -237,7 +267,10 @@ export default function CardScene({ trackRef }) {
         const scale = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.6e6 / (width * height)));
         canvas.width = Math.round(width * scale);
         canvas.height = Math.round(height * scale);
-        layout = { ...arrange(width, height), height };
+        const edge = canvas.getBoundingClientRect().top;
+        const texts = [...canvas.closest(".hero").children].filter((child) => !child.contains(canvas));
+        const floor = Math.min(...texts.map((text) => text.getBoundingClientRect().top - edge));
+        layout = { ...arrange(width, height, floor), height };
         texture("name", paintName(layout, width, height, scale));
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.uniform2f(at.view, width, height);

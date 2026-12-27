@@ -27,6 +27,7 @@ export default function Landing() {
           <a href="#features">Features</a>
           <a href="#about">About</a>
           <Link to="/login">Log in</Link>
+          <Link to="/signup" className="primaryBtn smallBtn">Create account</Link>
         </nav>
       </header>
 

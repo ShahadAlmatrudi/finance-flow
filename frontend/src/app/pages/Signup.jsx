@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { saveUser } from "../utils/storage";
 import { apiFetch } from "../utils/api";
 import AuthLayout from "../components/AuthLayout";
+import PasswordInput from "../components/PasswordInput";
+import WakingNote from "../components/WakingNote";
 
 export default function Signup() {
   const navigate = useNavigate();
@@ -16,6 +18,7 @@ export default function Signup() {
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [confirmPasswordError, setConfirmPasswordError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const clearErrors = () => {
     setFullnameError("");
@@ -61,6 +64,8 @@ export default function Signup() {
 
     if (!isValid) return;
 
+    setLoading(true);
+
     try {
       const result = await apiFetch("/api/auth/signup", {
         method: "POST",
@@ -78,6 +83,8 @@ export default function Signup() {
       setEmailError(
         error.status ? error.message : "Could not reach the server. Check your connection and try again."
       );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -112,22 +119,22 @@ export default function Signup() {
 
         <div className="inputGroup">
           <label htmlFor="password">Password</label>
-          <input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="new-password"
+            aria-describedby="passwordHint"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className={passwordError ? "inputError" : ""}
           />
+          <p className="fieldHint" id="passwordHint">At least 8 characters</p>
           <p className="errorMsg">{passwordError}</p>
         </div>
 
         <div className="inputGroup">
           <label htmlFor="confirm">Confirm password</label>
-          <input
+          <PasswordInput
             id="confirm"
-            type="password"
             autoComplete="new-password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
@@ -136,7 +143,10 @@ export default function Signup() {
           <p className="errorMsg">{confirmPasswordError}</p>
         </div>
 
-        <button type="submit" className="primaryBtn fullBtn">Create account</button>
+        <button type="submit" className="primaryBtn fullBtn" disabled={loading}>
+          {loading ? "Creating account..." : "Create account"}
+        </button>
+        <WakingNote waiting={loading} />
       </form>
 
       <p className="authSwitch">

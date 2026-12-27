@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { adminLogin } from "../../app/utils/api";
 import AuthLayout from "../../app/components/AuthLayout";
+import PasswordInput from "../../app/components/PasswordInput";
+import WakingNote from "../../app/components/WakingNote";
 
 function AdminLogin() {
   const navigate = useNavigate();
@@ -90,9 +92,8 @@ function AdminLogin() {
 
         <div className="inputGroup">
           <label htmlFor="password">Password</label>
-          <input
+          <PasswordInput
             id="password"
-            type="password"
             name="password"
             autoComplete="current-password"
             value={formData.password}
@@ -107,6 +108,7 @@ function AdminLogin() {
         <button type="submit" className="primaryBtn fullBtn" disabled={loading}>
           {loading ? "Logging in..." : "Log in"}
         </button>
+        <WakingNote waiting={loading} />
       </form>
 
       <p className="authSwitch">
