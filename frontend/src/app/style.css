@@ -128,6 +128,8 @@ svg { flex-shrink: 0; }
 /* The opening screen: the name on a wall, a card in front of it, and little else. */
 .landing { --wall: #cfd4ca; background: linear-gradient(var(--wall) 50vh, var(--page) 0); }
 .landing .siteHeader { position: absolute; z-index: 2; top: 0; right: 0; left: 0; }
+/* The pale ribbon of the logo gets lost on the wall, so it is deeper here. */
+.landing .ribbonMiddle { fill: #438571; }
 .heroTrack { height: 190svh; }
 .hero {
   position: sticky;
