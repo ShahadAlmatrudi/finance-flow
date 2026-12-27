@@ -4,6 +4,8 @@ import { getAppData } from "../utils/storage";
 import { apiFetch } from "../utils/api";
 import { formatDate, formatMoney } from "../utils/format";
 import AppSidebar from "../components/AppSidebar";
+import CountUp from "../components/CountUp";
+import ProgressBar from "../components/ProgressBar";
 
 function PlanCard({ plan, onChange, onEdit, onDelete }) {
   const [amount, setAmount] = useState("");
@@ -40,12 +42,10 @@ function PlanCard({ plan, onChange, onEdit, onDelete }) {
 
       <div className="goalBox">
         <div className="categoryTopRow">
-          <strong className="goalSaved">{formatMoney(plan.savedAmount)}</strong>
+          <strong className="goalSaved"><CountUp value={plan.savedAmount} /></strong>
           <span>of {formatMoney(plan.targetAmount)}</span>
         </div>
-        <div className="categoryBar goalProgress">
-          <div className="categoryBarFill" style={{ width: `${percent}%` }} />
-        </div>
+        <ProgressBar percent={percent} className="goalProgress" />
         <p className="goalMeta">
           {percent}% saved. {formatMoney(plan.monthlySaving)} a month until{" "}
           {formatDate(plan.targetDate)}, in {plan.savingAccount}.
