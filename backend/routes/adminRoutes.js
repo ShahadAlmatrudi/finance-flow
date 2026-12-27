@@ -4,7 +4,7 @@ const { protectAdmin } = require("../middleware/authMiddleware");
 const loginLimiter = require("../middleware/loginLimiter");
 const admin = require("../controllers/adminController");
 
-router.post("/login", loginLimiter, admin.adminLogin);
+router.post("/login", loginLimiter("admin-login"), admin.adminLogin);
 
 // Everything below needs an admin token.
 router.use(protectAdmin);
@@ -18,6 +18,6 @@ router.get("/categories", admin.getCategories);
 router.get("/reports", admin.getReports);
 router.get("/settings", admin.getSettings);
 router.put("/settings", admin.updateSettings);
-router.put("/password", loginLimiter, admin.changePassword);
+router.put("/password", loginLimiter("admin-password"), admin.changePassword);
 
 module.exports = router;

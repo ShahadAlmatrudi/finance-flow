@@ -12,6 +12,14 @@ function verify(token) {
   return jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
 }
 
+// True when the password changed after this token was issued.
+function isOutdated(decoded, account) {
+  return Boolean(
+    account.passwordChangedAt &&
+      decoded.iat < Math.floor(account.passwordChangedAt.getTime() / 1000)
+  );
+}
+
 // Signed-in users only. Sets req.user.
 exports.protect = async (req, res, next) => {
   const token = readToken(req);
@@ -29,7 +37,7 @@ exports.protect = async (req, res, next) => {
     if (user.status === "suspended") {
       return res.status(401).json({ message: "This account is suspended." });
     }
-    if (user.passwordChangedAt && decoded.iat < Math.floor(user.passwordChangedAt.getTime() / 1000)) {
+    if (isOutdated(decoded, user)) {
       return res.status(401).json({ message: "Your password changed. Please log in again." });
     }
 
@@ -54,6 +62,10 @@ exports.protectAdmin = async (req, res, next) => {
 
     const admin = await Admin.findById(decoded.id).select("-password");
     if (!admin) return res.status(401).json({ message: "This admin account no longer exists." });
+
+    if (isOutdated(decoded, admin)) {
+      return res.status(401).json({ message: "The admin password changed. Please log in again." });
+    }
 
     req.admin = admin;
   } catch {

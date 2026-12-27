@@ -72,9 +72,6 @@ export default function Login() {
       <p className="authSwitch">
         New here? <Link to="/signup" className="textLink">Create account</Link>
       </p>
-      <p className="authSwitch">
-        Managing the site? <Link to="/admin/login" className="textLink">Admin login</Link>
-      </p>
     </AuthLayout>
   );
 }
