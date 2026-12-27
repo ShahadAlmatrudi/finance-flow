@@ -1,54 +1,52 @@
+import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { HiArrowDownRight, HiArrowUpRight } from "react-icons/hi2";
 import Brand from "../components/Brand";
-import FlowChart from "../components/FlowChart";
+import CardScene from "../components/CardScene";
+import CountUp from "../components/CountUp";
+import MonthBar from "../components/MonthBar";
+import ProgressBar from "../components/ProgressBar";
 
-const EXAMPLE_MONTH = [
+const INCOME = 6500;
+const SPENDING = [
   { name: "Rent", value: 2400 },
-  { name: "Food and dining", value: 1150 },
+  { name: "Food", value: 1150 },
   { name: "Transport", value: 620 },
   { name: "Shopping", value: 480 },
 ];
+const SPENT = SPENDING.reduce((sum, { value }) => sum + value, 0);
 
 export default function Landing() {
+  const trackRef = useRef(null);
+
   return (
     <div className="landing">
       <header className="siteHeader">
-        <Brand />
+        <Brand logoOnly />
         <nav className="siteNav" aria-label="Site">
           <a href="#features">Features</a>
           <a href="#about">About</a>
           <Link to="/login">Log in</Link>
-          <Link to="/signup" className="primaryBtn">Create account</Link>
         </nav>
       </header>
 
       <main>
-        <section className="hero">
-          <div className="heroCopy">
+        {/* The section is taller than the screen: the card turns while it scrolls by. */}
+        <section className="heroTrack" ref={trackRef}>
+          <div className="hero">
+            <CardScene trackRef={trackRef} />
             <h1>See where your money goes.</h1>
-            <p>
-              FinanceFlow splits your month into rent, food, savings and everything
-              else, so you know what is left before you spend it.
-            </p>
-            <div className="heroActions">
-              <Link to="/signup" className="primaryBtn">Create account</Link>
-              <Link to="/login" className="secondaryBtn">Log in</Link>
+            <MonthBar left={INCOME - SPENT} spending={SPENDING}>
+              <Link to="/signup" className="primaryBtn">Track my month</Link>
+            </MonthBar>
+            <div className="heroNumbers">
+              <p>Example month</p>
+              <dl>
+                <div><dt>Came in</dt><dd><CountUp value={INCOME} /></dd></div>
+                <div><dt>Went out</dt><dd><CountUp value={SPENT} /></dd></div>
+              </dl>
             </div>
           </div>
-
-          <figure className="heroFlow">
-            <figcaption>
-              <strong>SAR 6,500</strong> in an example month
-            </figcaption>
-            <FlowChart
-              total={6500}
-              sourceLabel="Monthly income"
-              items={EXAMPLE_MONTH}
-              restLabel="Savings"
-              height={400}
-            />
-          </figure>
         </section>
 
         <section className="featuresSection" id="features">
@@ -64,12 +62,12 @@ export default function Landing() {
                 <span className="categoryName">Food and dining</span>
                 <span className="categoryAmounts">SAR 1,150 of SAR 1,400</span>
               </div>
-              <div className="categoryBar"><div className="categoryBarFill" style={{ width: "82%" }} /></div>
+              <ProgressBar percent={82} />
               <div className="categoryTopRow">
                 <span className="categoryName">Transport</span>
                 <span className="categoryAmounts">SAR 620 of SAR 900</span>
               </div>
-              <div className="categoryBar"><div className="categoryBarFill" style={{ width: "69%" }} /></div>
+              <ProgressBar percent={69} />
             </div>
           </div>
 
@@ -102,7 +100,7 @@ export default function Landing() {
                 <span className="categoryName">New laptop</span>
                 <span className="categoryAmounts">SAR 3,400 of SAR 5,000</span>
               </div>
-              <div className="categoryBar goalBar"><div className="categoryBarFill" style={{ width: "68%" }} /></div>
+              <ProgressBar percent={68} />
             </div>
           </div>
         </section>
