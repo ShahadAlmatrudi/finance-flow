@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+const helmet = require("helmet");
 
 const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
@@ -20,7 +21,8 @@ const app = express();
 
 // Render sits in front of the app, so the real client IP is one proxy away.
 app.set("trust proxy", 1);
-app.disable("x-powered-by");
+// Security headers. Helmet also removes x-powered-by.
+app.use(helmet());
 
 const allowedOrigins = (
   process.env.CORS_ORIGINS ||

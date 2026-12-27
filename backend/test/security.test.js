@@ -85,3 +85,16 @@ test("signup and password change both need 8 characters", async () => {
   assert.equal((await change("abcdefg")).status, 400);
   assert.equal((await change("abcdefgh")).status, 200);
 });
+
+test("security headers and CORS", async () => {
+  const allowed = "https://finance-flow-dusky-eta.vercel.app";
+  const res = await call("GET", "/", { headers: { Origin: allowed } });
+  assert.equal(res.headers.get("x-content-type-options"), "nosniff");
+  assert.ok(res.headers.get("strict-transport-security"));
+  assert.ok(res.headers.get("content-security-policy"));
+  assert.equal(res.headers.get("x-powered-by"), null);
+  assert.equal(res.headers.get("access-control-allow-origin"), allowed);
+
+  const other = await call("GET", "/", { headers: { Origin: "https://evil.example" } });
+  assert.equal(other.headers.get("access-control-allow-origin"), null);
+});
