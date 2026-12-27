@@ -644,8 +644,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
   .monthBar { order: 1; gap: 10px; padding-left: 12px; }
   .monthBar .primaryBtn { padding-inline: 16px; }
   .monthBar p { flex: 1; min-width: 0; }
-  .siteNav a[href^="#"],
-  .siteNav .primaryBtn { display: none; }
+  .siteNav a[href^="#"] { display: none; }
   .balanceStrip,
   .analyticsTopCards,
   .settingsGrid,
