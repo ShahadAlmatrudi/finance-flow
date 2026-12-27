@@ -4,11 +4,12 @@ import { getAppData } from "../utils/storage";
 import { apiFetch } from "../utils/api";
 import { formatMoney } from "../utils/format";
 import AppSidebar from "../components/AppSidebar";
+import CountUp from "../components/CountUp";
 import BarChart from "../components/BarChart";
 
 const SERIES = [
-  { key: "income", label: "Income", color: "var(--mint)" },
-  { key: "expense", label: "Expenses", color: "var(--coral)" },
+  { key: "income", label: "Income", color: "var(--good)" },
+  { key: "expense", label: "Expenses", color: "var(--chart-second)" },
 ];
 
 function getStatus(percent) {
@@ -54,22 +55,22 @@ export default function Analytics() {
             <section className="analyticsTopCards">
               <article className="analyticsStatCard">
                 <span className="analyticsStatLabel">Spent this month</span>
-                <p className="analyticsStatValue">{formatMoney(data.totalSpending)}</p>
+                <p className="analyticsStatValue"><CountUp value={data.totalSpending} /></p>
               </article>
               <article className="analyticsStatCard">
                 <span className="analyticsStatLabel">Income this month</span>
-                <p className="analyticsStatValue">{formatMoney(data.totalIncome)}</p>
+                <p className="analyticsStatValue"><CountUp value={data.totalIncome} /></p>
               </article>
               <article className="analyticsStatCard">
                 <span className="analyticsStatLabel">Highest category</span>
-                <p className="analyticsStatValue">{data.topCategory?.name || "None yet"}</p>
+                <p className="analyticsStatValue analyticsStatText">{data.topCategory?.name || "None yet"}</p>
                 {data.topCategory && (
                   <span className="analyticsStatNote">{formatMoney(data.topCategory.spent)}</span>
                 )}
               </article>
               <article className="analyticsStatCard">
                 <span className="analyticsStatLabel">Goal saved</span>
-                <p className="analyticsStatValue">{data.goalProgress}%</p>
+                <p className="analyticsStatValue"><CountUp value={data.goalProgress} format={(n) => `${n}%`} /></p>
                 <span className="analyticsStatNote">{data.goalName || "No goal yet"}</span>
               </article>
             </section>
