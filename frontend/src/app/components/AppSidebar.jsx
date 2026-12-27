@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   HiOutlineArrowsRightLeft,
@@ -27,10 +27,25 @@ const LINKS = [
   { to: "/profile-view", label: "Account settings", icon: HiOutlineUserCircle },
 ];
 
+// Each page draws its own sidebar, so the last position is kept here.
+let lastTop = null;
+
 export default function AppSidebar() {
+  const navRef = useRef(null);
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const name = getAppData().user?.fullname || "User";
+
+  useLayoutEffect(() => {
+    const link = navRef.current.querySelector(".active");
+    if (!link || !link.offsetHeight) return;
+    const top = link.offsetTop;
+    if (lastTop !== null && lastTop !== top) {
+      link.style.setProperty("--from", `${lastTop - top}px`);
+      link.classList.add("glide");
+    }
+    lastTop = top;
+  }, []);
 
   const handleLogout = () => {
     if (window.confirm("Are you sure you want to log out?")) {
@@ -55,7 +70,7 @@ export default function AppSidebar() {
       </div>
 
       <div className="sidebarBody">
-        <nav className="sidebarNav" aria-label="Main">
+        <nav className="sidebarNav" aria-label="Main" ref={navRef}>
           {LINKS.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
