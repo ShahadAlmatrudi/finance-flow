@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { HiArrowDownRight, HiArrowUpRight } from "react-icons/hi2";
 import { getAppData } from "../utils/storage";
@@ -26,6 +26,10 @@ export default function Transactions() {
   const [filter, setFilter] = useState("all");
   const [shown, setShown] = useState(PAGE_SIZE);
 
+  // Only rows added while the page is open get the "new" animation.
+  const knownIds = useRef(null);
+  const [newIds, setNewIds] = useState([]);
+
   const load = useCallback(async () => {
     try {
       const [cardsData, budget, transactionsData] = await Promise.all([
@@ -36,6 +40,10 @@ export default function Transactions() {
       setCards(cardsData);
       setCategories(budget.categories);
       setTransactions(transactionsData);
+      const ids = transactionsData.map((item) => item._id);
+      const known = knownIds.current;
+      setNewIds(known ? ids.filter((id) => !known.has(id)) : []);
+      knownIds.current = new Set(ids);
       setError("");
       return cardsData;
     } catch (err) {
@@ -161,7 +169,10 @@ export default function Transactions() {
             </div>
           ) : (
             matches.slice(0, shown).map((item) => (
-              <div className="transactionCardItem" key={item._id}>
+              <div
+                className={`transactionCardItem ${newIds.includes(item._id) ? "isNew" : ""}`}
+                key={item._id}
+              >
                 <div className="transactionCardLeft">
                   <span className={`transactionTypeIcon ${item.type}Icon`}>
                     {item.type === "income" ? <HiArrowUpRight /> : <HiArrowDownRight />}
