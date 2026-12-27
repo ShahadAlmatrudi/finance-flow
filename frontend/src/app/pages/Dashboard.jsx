@@ -4,6 +4,8 @@ import { getAppData } from "../utils/storage";
 import { apiFetch } from "../utils/api";
 import { formatDate, formatMoney } from "../utils/format";
 import AppSidebar from "../components/AppSidebar";
+import CountUp from "../components/CountUp";
+import ProgressBar from "../components/ProgressBar";
 import FlowChart from "../components/FlowChart";
 
 export default function Dashboard() {
@@ -53,9 +55,14 @@ export default function Dashboard() {
   const left = totalLimit - totalSpent;
   const cardsTotal = cards.reduce((sum, card) => sum + Number(card.balance || 0), 0);
 
-  let budgetHeading = `${formatMoney(left)} left of your ${formatMoney(totalLimit)} budget`;
-  if (left < 0) budgetHeading = `${formatMoney(-left)} over your ${formatMoney(totalLimit)} budget`;
-  if (!categories.length) budgetHeading = loading ? "Loading your budget..." : "No budget yet";
+  let budgetHeading = loading ? "Loading your budget..." : "No budget yet";
+  if (categories.length) {
+    budgetHeading = (
+      <>
+        <CountUp value={Math.abs(left)} /> {left < 0 ? "over" : "left of"} your {formatMoney(totalLimit)} budget
+      </>
+    );
+  }
 
   return (
     <div className="appPageBody">
@@ -96,21 +103,21 @@ export default function Dashboard() {
           <section className="balanceStrip" aria-label="Balances">
             <Link to="/cards" className="balanceItem">
               <span>Cash</span>
-              <strong>{formatMoney(cash)}</strong>
+              <strong><CountUp value={cash} /></strong>
               <small>On hand</small>
             </Link>
             <Link to="/cards" className="balanceItem">
               <span>Cards</span>
-              <strong>{formatMoney(cardsTotal)}</strong>
+              <strong><CountUp value={cardsTotal} /></strong>
               <small>
                 {cards.length === 0
                   ? "No cards added"
                   : `Across ${cards.length} card${cards.length === 1 ? "" : "s"}`}
               </small>
             </Link>
-            <Link to="/plans" className="balanceItem balanceGoal">
+            <Link to="/plans" className="balanceItem">
               <span>{plan.goalName || "Saving goal"}</span>
-              <strong>{plan.targetAmount ? formatMoney(plan.savedAmount) : "Not set"}</strong>
+              <strong>{plan.targetAmount ? <CountUp value={plan.savedAmount} /> : "Not set"}</strong>
               <small>
                 {plan.targetAmount
                   ? `Saved of ${formatMoney(plan.targetAmount)}, until ${formatDate(plan.targetDate)}`
@@ -172,12 +179,7 @@ export default function Dashboard() {
                             {formatMoney(spent)} of {formatMoney(limit)}
                           </span>
                         </div>
-                        <div className="categoryBar">
-                          <div
-                            className={`categoryBarFill ${percent >= 90 ? "nearLimit" : ""}`}
-                            style={{ width: `${Math.min(percent, 100)}%` }}
-                          />
-                        </div>
+                        <ProgressBar percent={percent} limit />
                       </div>
                     );
                   })}

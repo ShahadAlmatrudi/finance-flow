@@ -1,15 +1,42 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { formatMoney } from "../utils/format";
+import useInView from "../utils/useInView";
 
 // The ribbons of the FinanceFlow logo, used to show how one amount splits up.
-export const FLOW_COLORS = ["#2450a8", "#3a72e8", "#9dbdf5", "#ffc24b", "#ee6f57", "#7b5fd6"];
-const REST_COLOR = "#8fd3bd";
+export const FLOW_COLORS = ["#174539", "#2f7361", "#6fa392", "#a3c4b8", "#d2a48c", "#8b9893"];
+const REST_COLOR = "#dde5e1";
 
 const LABEL_GAP = 14;
+const SPLIT_TIME = 1700;
+
+// Settles like a soft spring: quick at first, then a slight overshoot.
+const spring = (t) => 1 - Math.exp(-6 * t) * Math.cos(4.2 * t);
 
 export default function FlowChart({ total, sourceLabel, items, restLabel, height = 340 }) {
   const wrapRef = useRef(null);
   const [width, setWidth] = useState(760);
+  const [active, setActive] = useState(null);
+
+  // 0 is one solid block of money, 1 is fully split into categories.
+  const [split, setSplit] = useState(0);
+  const seen = useInView(wrapRef);
+
+  useEffect(() => {
+    if (!seen) return undefined;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let frame;
+    let start;
+    const step = (time) => {
+      start ??= time;
+      const t = still ? 1 : Math.min((time - start - 250) / SPLIT_TIME, 1);
+      setSplit(t >= 1 ? 1 : t > 0 ? spring(t) : 0);
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [seen]);
+  const colorMix = Math.min(split, 1) * 100;
+  const paint = (color) => `color-mix(in srgb, ${color} ${colorMix}%, ${FLOW_COLORS[0]})`;
 
   useLayoutEffect(() => {
     const el = wrapRef.current;
@@ -55,7 +82,7 @@ export default function FlowChart({ total, sourceLabel, items, restLabel, height
   const ribbons = rows.map((row, i) => {
     const t = thickness[i];
     const y0 = sourceY;
-    const y1 = targetY + (slots[i] - t) / 2;
+    const y1 = y0 + (targetY + (slots[i] - t) / 2 - y0) * split;
     sourceY += t;
     targetY += slots[i] + gap;
 
@@ -85,14 +112,30 @@ export default function FlowChart({ total, sourceLabel, items, restLabel, height
         role="img"
         aria-label={summary}
       >
+        <g className="flowRibbons">
+          {ribbons.map((row) => (
+            <path
+              key={row.name}
+              d={row.path}
+              style={{ fill: paint(row.color), stroke: split < 0.1 ? paint(row.color) : "none" }}
+              className={active && active !== row.name ? "isDimmed" : ""}
+              onPointerEnter={() => setActive(row.name)}
+              onPointerLeave={() => setActive(null)}
+            />
+          ))}
+        </g>
         {ribbons.map((row) => (
-          <g key={row.name}>
-            <path d={row.path} fill={row.color} />
+          <g
+            key={row.name}
+            style={{ opacity: active && active !== row.name ? undefined : Math.max(split * 2 - 1, 0) }}
+            className={active && active !== row.name ? "isDimmed" : ""}
+          >
             <text x={endX + LABEL_GAP} y={row.middle - 3} className="flowName">
               {compact && row.name.length > 13 ? `${row.name.slice(0, 12)}…` : row.name}
             </text>
             <text x={endX + LABEL_GAP} y={row.middle + 15} className="flowValue">
               {formatMoney(row.value)}
+              {active === row.name && `, ${Math.round((row.value / sum) * 100)}%`}
             </text>
           </g>
         ))}
