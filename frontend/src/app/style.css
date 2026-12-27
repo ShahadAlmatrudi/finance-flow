@@ -144,8 +144,9 @@ svg { flex-shrink: 0; }
 }
 .hero > :not(.scene) { position: relative; }
 .scene { position: absolute; inset: 0; }
-.scene canvas,
-.scene img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.scene canvas { display: block; width: 100%; height: 100%; }
+/* The still photo always shows the whole name, and fades into the wall below. */
+.scene img { display: block; width: 100%; height: auto; mask-image: linear-gradient(#000 86%, transparent); }
 .scene canvas { opacity: 0; transition: opacity 0.5s; }
 .scene canvas.isReady { opacity: 1; }
 
