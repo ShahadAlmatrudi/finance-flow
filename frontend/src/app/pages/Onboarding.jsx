@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getAppData } from "../utils/storage";
-import logo from "../assets/financeflow-mark.png";
+import AnimatedLogo from "../components/AnimatedLogo";
 
 export default function Onboarding() {
   const navigate = useNavigate();
@@ -24,11 +24,7 @@ export default function Onboarding() {
       <main className="welcomePage">
         <section className="welcomeCard">
 
-          <img
-            src={logo}
-            alt=""
-            className="onboardingLogo"
-          />
+          <AnimatedLogo label="FinanceFlow" />
 
           <h1 className="welcomeTitle">
             Welcome, <span>{userName}</span>
