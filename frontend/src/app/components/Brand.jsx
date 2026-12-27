@@ -1,11 +1,11 @@
 import { Link } from "react-router-dom";
-import mark from "../assets/financeflow-mark.png";
+import AnimatedLogo from "./AnimatedLogo";
 
-export default function Brand({ to = "/" }) {
+export default function Brand({ to = "/", logoOnly = false }) {
   return (
     <Link to={to} className="brand">
-      <img src={mark} alt="" />
-      <span>FinanceFlow</span>
+      <AnimatedLogo label={logoOnly ? "FinanceFlow" : undefined} />
+      {!logoOnly && <span>FinanceFlow</span>}
     </Link>
   );
 }
