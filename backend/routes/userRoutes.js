@@ -16,6 +16,6 @@ router.get("/me", protect, getMe);
 router.put("/me", protect, updateMe);
 router.put("/profile", protect, updateProfile);
 router.put("/settings", protect, updateSettings);
-router.put("/password", loginLimiter, protect, changePassword);
+router.put("/password", protect, loginLimiter("password"), changePassword);
 
 module.exports = router;

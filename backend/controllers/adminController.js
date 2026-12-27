@@ -24,6 +24,9 @@ const publicUser = ({ _id, fullname, email, status, createdAt }) => ({
   createdAt,
 });
 
+const adminToken = (admin) =>
+  jwt.sign({ id: admin._id, role: "admin" }, process.env.JWT_SECRET, { expiresIn: "8h" });
+
 // POST /api/admin/login
 exports.adminLogin = async (req, res) => {
   try {
@@ -38,10 +41,7 @@ exports.adminLogin = async (req, res) => {
       return res.status(401).json({ message: "Invalid email or password." });
     }
 
-    const token = jwt.sign({ id: admin._id, role: "admin" }, process.env.JWT_SECRET, {
-      expiresIn: "8h",
-    });
-    res.json({ message: "Admin logged in successfully", token });
+    res.json({ message: "Admin logged in successfully", token: adminToken(admin) });
   } catch (error) {
     fail(res, "adminLogin", error);
   }
@@ -261,8 +261,11 @@ exports.changePassword = async (req, res) => {
     }
 
     admin.password = await bcrypt.hash(newPassword, 12);
+    admin.passwordChangedAt = new Date();
     await admin.save();
-    res.json({ message: "Password changed." });
+
+    // Other admin sessions end; this one continues with a new token.
+    res.json({ message: "Password changed.", token: adminToken(admin) });
   } catch (error) {
     fail(res, "changePassword", error);
   }

@@ -19,9 +19,9 @@ exports.signup = async (req, res) => {
       });
     }
 
-    if (password.length < 6) {
+    if (password.length < 8) {
       return res.status(400).json({
-        message: "Password must be at least 6 characters.",
+        message: "Password must be at least 8 characters.",
       });
     }
 

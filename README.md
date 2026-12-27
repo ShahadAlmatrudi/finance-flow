@@ -48,7 +48,12 @@ npm run dev
 
 Then open http://localhost:5173
 
-`npm test` in `frontend` checks the CSV reader. The endpoints are listed in [backend/API_DOCUMENTATION.md](backend/API_DOCUMENTATION.md).
+`npm test` in `frontend` checks the CSV reader. `npm test` in `backend` needs a throwaway local MongoDB, never a real one:
+
+```bash
+docker run -d --rm -p 127.0.0.1:27018:27017 mongo:8
+```
+The endpoints are listed in [backend/API_DOCUMENTATION.md](backend/API_DOCUMENTATION.md).
 
 ## Upgrading an older database
 

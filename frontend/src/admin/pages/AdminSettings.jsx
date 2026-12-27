@@ -42,12 +42,13 @@ export default function AdminSettings() {
     }
 
     try {
-      await adminFetch("/password", {
+      const { token } = await adminFetch("/password", {
         method: "PUT",
         body: JSON.stringify({ currentPassword: form.currentPassword, newPassword: form.newPassword }),
       });
+      localStorage.setItem("adminToken", token);
       setForm(EMPTY);
-      setMessage("Password changed.");
+      setMessage("Password changed. Other admin sessions were logged out.");
     } catch (err) {
       setFormError(err.message);
     }

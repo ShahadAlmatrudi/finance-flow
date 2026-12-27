@@ -53,4 +53,4 @@ These need an admin token from `/admin/login`.
 | GET | /admin/categories | |
 | GET | /admin/reports | Last 12 months |
 | GET, PUT | /admin/settings | allowSignups |
-| PUT | /admin/password | currentPassword, newPassword |
+| PUT | /admin/password | currentPassword, newPassword. Returns a new token and ends other admin sessions |
