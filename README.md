@@ -33,7 +33,7 @@ Backend:
 cd finance-flow/backend
 npm install
 cp .env.example .env   # then fill in the values
-npm run create-admin   # optional, uses ADMIN_EMAIL and ADMIN_PASSWORD from .env
+npm run create-admin   # optional, asks for an email and a hidden password
 npm start
 ```
 
