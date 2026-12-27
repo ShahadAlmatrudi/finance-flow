@@ -5,6 +5,7 @@ import { getAppData } from "../utils/storage";
 import { apiFetch } from "../utils/api";
 import { formatDate, formatMoney } from "../utils/format";
 import AppSidebar from "../components/AppSidebar";
+import ProgressBar from "../components/ProgressBar";
 
 export default function Budget() {
   const navigate = useNavigate();
@@ -176,8 +177,8 @@ export default function Budget() {
                     const spent = Number(category.spent || 0);
                     const limit = Number(category.limit || 0);
                     const percent =
-                      limit > 0 ? Math.min((spent / limit) * 100, 100) : 0;
-                    const remaining = Math.max(limit - spent, 0);
+                      limit > 0 ? (spent / limit) * 100 : 0;
+                    const remaining = limit - spent;
 
                     return (
                       <div
@@ -210,16 +211,15 @@ export default function Budget() {
                           </div>
                         </div>
 
-                        <div className="categoryBar">
-                          <div
-                            className="categoryBarFill"
-                            style={{ width: `${percent}%` }}
-                          ></div>
-                        </div>
+                        <ProgressBar percent={percent} limit />
 
                         <div className="categoryManagerBottom">
                           <span>{Math.round(percent)}% used</span>
-                          <span>{formatMoney(remaining)} left</span>
+                          {remaining < 0 ? (
+                            <span className="overText">{formatMoney(-remaining)} over</span>
+                          ) : (
+                            <span>{formatMoney(remaining)} left</span>
+                          )}
                         </div>
                       </div>
                     );
