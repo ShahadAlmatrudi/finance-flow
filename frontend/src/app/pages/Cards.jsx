@@ -4,6 +4,8 @@ import { getAppData } from "../utils/storage";
 import { apiFetch } from "../utils/api";
 import { formatMoney } from "../utils/format";
 import AppSidebar from "../components/AppSidebar";
+import CountUp from "../components/CountUp";
+import SavedCard from "../components/SavedCard";
 
 export default function Cards() {
   const navigate = useNavigate();
@@ -281,7 +283,7 @@ export default function Cards() {
               </form>
 
               <div className="cashDisplay"><span>Cash on hand</span>
-                <strong>{formatMoney(cashBalance)}</strong></div>
+                <strong><CountUp value={cashBalance} /></strong></div>
             </article>
           </section>
 
@@ -297,32 +299,7 @@ export default function Cards() {
                 </div>
               ) : (
                 cards.map((card) => (
-                  <div
-                    key={card._id}
-                    className={`savedCard ${
-                      card.cardName === "Visa"
-                        ? "savedVisa"
-                        : card.cardName === "Mastercard"
-                        ? "savedMastercard"
-                        : card.cardName === "Mada"
-                        ? "savedMada"
-                        : ""
-                    }`}
-                  >
-                    <div className="savedCardTop">
-                      <span className="savedCardBrand">{card.cardName}</span>
-                      <button type="button" onClick={() => handleRemoveCard(card)}>Remove</button>
-                    </div>
-
-                    <div className="savedCardNumber">
-                      •••• {card.cardNumber}
-                    </div>
-
-                    <div className="savedCardBottom">
-                      <span>{card.primary ? "Primary card" : "Balance"}</span>
-                      <strong>{formatMoney(card.balance)}</strong>
-                    </div>
-                  </div>
+                  <SavedCard key={card._id} card={card} onRemove={handleRemoveCard} />
                 ))
               )}
             </div>
