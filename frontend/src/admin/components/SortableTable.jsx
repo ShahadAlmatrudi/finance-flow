@@ -1,7 +1,7 @@
 import { useState } from "react";
 import SortIcon from "./SortIcon";
 
-// columns: [{ key, label, render?, sortable? }]
+// columns: [{ key, label, render?, sortable?, align? }]
 export default function SortableTable({ columns, rows, initialSort, empty, pageSize = 50 }) {
   const [sort, setSort] = useState(initialSort);
   const [shown, setShown] = useState(pageSize);
@@ -24,9 +24,10 @@ export default function SortableTable({ columns, rows, initialSort, empty, pageS
         <table className="admin-table">
           <thead>
             <tr>
-              {columns.map(({ key, label, sortable = true }) => (
+              {columns.map(({ key, label, sortable = true, align }) => (
                 <th
                   key={key}
+                  className={align}
                   aria-sort={
                     sort.key === key ? (sort.direction === "asc" ? "ascending" : "descending") : undefined
                   }
@@ -46,8 +47,8 @@ export default function SortableTable({ columns, rows, initialSort, empty, pageS
           <tbody>
             {sorted.slice(0, shown).map((row) => (
               <tr key={row._id || row.name}>
-                {columns.map(({ key, render }) => (
-                  <td key={key}>{render ? render(row) : row[key]}</td>
+                {columns.map(({ key, render, align }) => (
+                  <td key={key} className={align}>{render ? render(row) : row[key]}</td>
                 ))}
               </tr>
             ))}

@@ -5,8 +5,8 @@ import { downloadCsv, toCsv } from "../../app/utils/csv";
 import { formatMoney } from "../../app/utils/format";
 
 const SERIES = [
-  { key: "income", label: "Income", color: "var(--mint)" },
-  { key: "expense", label: "Expenses", color: "var(--coral)" },
+  { key: "income", label: "Income", color: "var(--good)" },
+  { key: "expense", label: "Expenses", color: "var(--chart-second)" },
 ];
 
 export default function AdminReports() {

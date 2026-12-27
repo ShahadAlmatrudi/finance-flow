@@ -2,9 +2,10 @@ import { Link } from "react-router-dom";
 import AdminPage from "../components/AdminPage";
 import useAdminData from "../components/useAdminData";
 import BarChart from "../../app/components/BarChart";
+import CountUp from "../../app/components/CountUp";
 import { formatDate } from "../../app/utils/format";
 
-const SERIES = [{ key: "count", label: "New users", color: "var(--blue)" }];
+const SERIES = [{ key: "count", label: "New users", color: "var(--accent)" }];
 
 export default function AdminDashboard() {
   const { data, error } = useAdminData("/overview");
@@ -18,17 +19,17 @@ export default function AdminDashboard() {
           <section className="admin-stats-grid">
             <div className="admin-stat-card">
               <p className="admin-stat-title">Users</p>
-              <p className="admin-stat-value">{data.totalUsers}</p>
+              <p className="admin-stat-value"><CountUp value={data.totalUsers} format={String} /></p>
               <p className="admin-stat-note">{data.suspendedUsers} suspended</p>
             </div>
             <div className="admin-stat-card">
               <p className="admin-stat-title">Transactions</p>
-              <p className="admin-stat-value">{data.transactionCount}</p>
+              <p className="admin-stat-value"><CountUp value={data.transactionCount} format={String} /></p>
               <p className="admin-stat-note">Since the start</p>
             </div>
             <div className="admin-stat-card">
               <p className="admin-stat-title">Transactions this month</p>
-              <p className="admin-stat-value">{data.transactionsThisMonth}</p>
+              <p className="admin-stat-value"><CountUp value={data.transactionsThisMonth} format={String} /></p>
               <p className="admin-stat-note">Across all users</p>
             </div>
           </section>

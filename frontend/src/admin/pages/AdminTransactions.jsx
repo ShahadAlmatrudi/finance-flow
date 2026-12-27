@@ -11,6 +11,7 @@ const COLUMNS = [
   {
     key: "amount",
     label: "Amount",
+    align: "alignRight",
     render: ({ type, amount }) => (
       <strong className={type === "income" ? "positiveAmount" : ""}>
         {type === "income" ? "+" : "-"}
