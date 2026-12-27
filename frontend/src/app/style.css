@@ -130,16 +130,18 @@ svg { flex-shrink: 0; }
 .landing .siteHeader { position: absolute; z-index: 2; top: 0; right: 0; left: 0; }
 /* The pale ribbon of the logo gets lost on the wall, so it is deeper here. */
 .landing .ribbonMiddle { fill: #438571; }
-.heroTrack { height: 190svh; }
+/* The card holds still for this one small scroll, and turns during it. */
+.heroTrack { --hero: max(100svh, 400px); }
+.heroTrack::after { content: ""; display: block; height: calc(114svh - var(--hero)); }
 .hero {
   position: sticky;
-  top: 0;
+  /* On a phone where the opening is taller than the screen, its end is still reached first. */
+  top: calc(100svh - var(--hero));
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   gap: 20px;
   align-items: end;
-  height: 100svh;
-  min-height: 400px;
+  height: var(--hero);
   padding-block: 0 clamp(18px, 4.5svh, 40px);
   background: var(--wall);
   overflow: clip;
@@ -149,6 +151,9 @@ svg { flex-shrink: 0; }
 .scene canvas { display: block; width: 100%; height: 100%; }
 /* The still photo always shows the whole name, and fades into the wall below. */
 .scene img { display: block; width: 100%; height: auto; mask-image: linear-gradient(#000 86%, transparent); }
+@media (min-width: 701px) {
+  .heroTrack:has(.scene img) { --hero: max(100svh, 49.5vw + 136px); }
+}
 .scene canvas { opacity: 0; transition: opacity 0.5s; }
 .scene canvas.isReady { opacity: 1; }
 
@@ -637,7 +642,9 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 
 @media (max-width: 600px) {
   .siteNav { gap: 16px; }
-  .hero { grid-template-columns: 1fr; align-content: end; gap: 16px; min-height: 620px; }
+  .hero { grid-template-columns: 1fr; align-content: end; gap: 16px; }
+  /* Tall enough for the name, the card and the text, one under the other. */
+  .heroTrack { --hero: max(100svh, 123vw + 292px); }
   .hero h1 { font-size: 30px; }
   .heroNumbers { justify-self: start; }
   .heroNumbers dd { font-size: 20px; }
@@ -661,8 +668,16 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
   .flowValue { font-size: 14px; }
 }
 
+@media (max-width: 370px) {
+  .monthBar { flex-wrap: wrap; row-gap: 8px; }
+  .monthBar .primaryBtn { flex: 1 0 100%; }
+  .heroTrack { --hero: max(100svh, 123vw + 350px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .heroTrack::after { display: none; }
+  .hero { position: relative; top: 0; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
